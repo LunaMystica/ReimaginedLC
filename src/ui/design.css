@@ -716,9 +716,12 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 
 /* 43. Textos que brilham: títulos, resultado, campeão escolhido, nomes. */
 #rlc-root .rlc-app h2, #rlc-root .rlc-app .rlc-vt-title { text-shadow: 0 0 8px rgba(var(--my-accent-rgb, 244, 144, 196), 0.75), 0 0 26px rgba(183, 166, 245, 0.55); }
-#rlc-root .rlc-app .rlc-cs-champ-name:not([data-empty]), #rlc-root .rlc-app .rlc-pf-name { text-shadow: 0 0 12px rgba(var(--my-accent-rgb, 244, 144, 196), 0.85), 0 0 34px rgba(183, 166, 245, 0.6); }
-#rlc-root .rlc-app .rlc-col[data-local] .rlc-col-name { text-shadow: 0 0 10px rgba(var(--my-accent-rgb, 244, 144, 196), 0.95); }
-#rlc-root .rlc-app .rlc-pg-result { text-shadow: 0 0 14px currentColor, 0 0 44px currentColor; }
+#rlc-root .rlc-app .rlc-pf-name { text-shadow: 0 0 12px rgba(var(--my-accent-rgb, 244, 144, 196), 0.85), 0 0 34px rgba(183, 166, 245, 0.6); }
+/* Nomes com reticências e o nome do campeão cortam o próprio texto (overflow): o brilho vai por filtro, que sai da caixa; sombra de texto viraria um retângulo. */
+#rlc-root .rlc-app .rlc-col[data-local] .rlc-col-name { text-shadow: none; filter: drop-shadow(0 0 6px rgba(var(--my-accent-rgb, 244, 144, 196), 0.95)); }
+#rlc-root .rlc-app .rlc-cs-champ-name:not([data-empty]) { text-shadow: none; filter: drop-shadow(0 0 10px rgba(var(--my-accent-rgb, 244, 144, 196), 0.85)) drop-shadow(0 0 24px rgba(183, 166, 245, 0.6)); }
+/* A entrada em varredura deixava um clip-path na caixa, cortando o brilho num retângulo: sem "forwards", o recorte sai quando ela acaba. */
+#rlc-root .rlc-app .rlc-pg-result { animation-fill-mode: backwards; text-shadow: 0 0 18px rgba(var(--my-accent-rgb, 244, 144, 196), 0.55), 0 0 48px rgba(183, 166, 245, 0.45); }
 #rlc-root .rlc-app .rlc-hist-row > strong { color: var(--rlc-color-loss); text-shadow: 0 0 10px rgba(232, 120, 138, 0.7); }
 #rlc-root .rlc-app .rlc-hist-row[data-win="true"] > strong { color: var(--rlc-color-win); text-shadow: 0 0 10px rgba(127, 180, 255, 0.8); }
 

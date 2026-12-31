@@ -142,3 +142,9 @@ test('movimento extra: só sem "reduzir movimento" no sistema, e sem transform (
   expect(motion).toContain('@media (prefers-reduced-motion: no-preference)');
   expect(motion).not.toMatch(/\btransform:/);
 });
+
+test('brilho no texto não vira retângulo: o resultado solta o recorte da entrada e nomes com overflow usam filtro', () => {
+  const css = readFileSync('src/ui/design.css', 'utf8');
+  expect(css).toMatch(/\.rlc-pg-result \{ animation-fill-mode: backwards;/);
+  for (const name of ['rlc-col-name', 'rlc-cs-champ-name']) expect(css).toMatch(new RegExp(`\\.${name}[^{]*\\{ text-shadow: none; filter: drop-shadow`));
+});
