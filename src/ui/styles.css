@@ -335,6 +335,14 @@ body > .sona-availability-menu, body > .sobp-official-tooltip { z-index: 2147483
 #rlc-root .rlc-ingame, #rlc-root .rlc-honor { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
 #rlc-root .rlc-ingame h2, #rlc-root .rlc-honor h2 { margin: 0; font-family: var(--rlc-font-display); font-weight: var(--rlc-font-displayWeight); font-size: 32px; }
 #rlc-root .rlc-honor-cards { display: flex; gap: 16px; }
+/* Honra: aliados e inimigos não cabem em janela baixa. Centraliza com margem automática (que não corta o topo, ao
+   contrário do justify-content) e encolhe os cartões com a altura da janela; o que ainda sobrar rola. */
+#rlc-root .rlc-honor { justify-content: flex-start; overflow-y: auto; padding: 12px 0; }
+#rlc-root .rlc-honor > :first-child { margin-top: auto; }
+#rlc-root .rlc-honor > :last-child { margin-bottom: auto; }
+#rlc-root .rlc-honor > * { flex: none; }
+#rlc-root .rlc-honor .rlc-honor-card { width: min(160px, 19vh); height: min(260px, 31vh); }
+#rlc-root .rlc-honor .rlc-honor-team[data-side='enemy'] .rlc-honor-card { width: min(128px, 15vh); height: min(200px, 24vh); }
 #rlc-root .rlc-honor-card { width: 160px; height: 260px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 12px; border: 1px solid var(--rlc-color-border); border-radius: var(--rlc-radius-md); background-color: var(--rlc-color-surface); background-size: cover; background-position: center top; color: var(--rlc-color-text); font: inherit; text-shadow: 0 1px 4px var(--rlc-color-textShadow, #000); cursor: pointer; transition: transform var(--rlc-motion-duration) var(--rlc-motion-easing); }
 #rlc-root .rlc-honor-card:hover { transform: translateY(-4px); border-color: var(--rlc-color-accent); }
 
