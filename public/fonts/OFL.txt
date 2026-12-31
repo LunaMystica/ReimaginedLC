@@ -91,3 +91,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Marcellus: Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI).
+Nunito Sans: Copyright 2016 The Nunito Sans Project Authors.
+Ambas embutidas em src/ui/fonts.css sob a SIL Open Font License 1.1 (texto acima).

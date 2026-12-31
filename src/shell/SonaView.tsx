@@ -5,7 +5,7 @@ const OPEN = 'body > .sona-modal-overlay:not(.sona-modal-closing)';
 let leaving: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * O painel do Sona dentro do client: abre o modal dele e o CSS (normal.css) o encaixa na área desta tela.
+ * O painel do Sona dentro do client: abre o modal dele e o CSS (design.css) o encaixa na área desta tela.
  * Fechar pelo próprio Sona (Esc, atalho) sai da tela; sair da tela fecha o Sona.
  */
 export function SonaView({ onClose }: { onClose: () => void }) {
