@@ -60,7 +60,7 @@ test('Arena: sem jogador repetido e, com mais de 10, uma grade única', async ()
   setLocale('pt_BR');
   vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 204 })));
   const players = Array.from({ length: 12 }, (_, i) => ({ puuid: `p${i}`, championId: i + 1 }));
-  const gameData = { queue: { id: 1700 }, teamOne: [...players.slice(0, 8), { puuid: 'p0', championId: 99 }], teamTwo: players.slice(8), playerChampionSelections: players };
+  const gameData = { queue: { id: 1700 }, teamOne: [...players, { puuid: 'p0', championId: 99 }], teamTwo: [{ puuid: 'velho', championId: 50 }], playerChampionSelections: players };
   const lcu = {
     gameflowPhase: { value: ready('InProgress') },
     gameflowSession: { value: ready({ gameData }) },
@@ -75,6 +75,8 @@ test('Arena: sem jogador repetido e, com mais de 10, uma grade única', async ()
   expect(root.querySelectorAll('.rlc-live-team')).toHaveLength(1);
   expect(root.querySelectorAll('.rlc-live-row')).toHaveLength(12);
   expect(root.querySelector('img[src$="/99.png"]')).toBeNull();
+  // O que sobrou em teamTwo da partida anterior não aparece.
+  expect(root.querySelector('img[src$="/50.png"]')).toBeNull();
   render(null, root);
   vi.unstubAllGlobals();
 });

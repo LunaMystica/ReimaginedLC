@@ -120,7 +120,9 @@ function teamsOf(lcu: Lcu): Player[][] {
   const data = lcu.gameflowSession.value.data?.gameData as { teamOne?: Player[]; teamTwo?: Player[]; playerChampionSelections?: Player[] } | undefined;
   const picks = new Map((data?.playerChampionSelections ?? []).map((p) => [p.puuid, p.championId]));
   // Na Arena o mesmo jogador pode vir duas vezes (com campeões diferentes): fica a entrada do campeão que ele escolheu.
-  const raw = [data?.teamOne ?? [], data?.teamTwo ?? []];
+  // Na Arena todos vêm em `teamOne` e `teamTwo` sobra da partida anterior: mais de 5 no primeiro, o segundo não vale.
+  const one = data?.teamOne ?? [];
+  const raw = [one, one.length > 5 ? [] : (data?.teamTwo ?? [])];
   const all = raw.flat();
   const right = (p: Player) => !!p.puuid && picks.get(p.puuid) === p.championId;
   const mine = (id: string) => all.find((p) => p.puuid === id && right(p)) ?? all.find((p) => p.puuid === id);
