@@ -136,12 +136,13 @@ function useActiveConversation(id: string): void {
 const ROOM_NOISE = new Set(['joined_room', 'left_room']);
 
 /** Mensagens e campo de envio. Mensagens de sistema em cinza; texto sempre como texto (links não abrem). */
-export function ChatBody({ lcu, conversationId }: { lcu: Lcu; conversationId: string }) {
+export function ChatBody({ lcu, conversationId, eog = false }: { lcu: Lcu; conversationId: string; eog?: boolean }) {
   const messages = useConversation(lcu, conversationId);
   useActiveConversation(conversationId);
   const me = lcu.chatMe.value.data?.puuid;
   const author = useAuthors(lcu, conversationId, messages);
-  const shown = messages.filter((m) => !(m.type === 'system' && ROOM_NOISE.has(m.body)));
+  // No pós-jogo as saídas importam (quem ainda está lá para ler); nas outras salas são ruído.
+  const shown = messages.filter((m) => eog || !(m.type === 'system' && ROOM_NOISE.has(m.body)));
   const isChat = (m: Message | undefined) => m?.type === 'chat' || m?.type === 'groupchat';
   const [draft, setDraft] = useState('');
   const list = useRef<HTMLDivElement>(null);
@@ -164,7 +165,7 @@ export function ChatBody({ lcu, conversationId }: { lcu: Lcu; conversationId: st
           return (
             <div key={m.id} class="rlc-chat-msg" data-mine={mine ? 'true' : undefined} data-system={isChat(m) ? undefined : 'true'} data-first={first ? 'true' : undefined}>
               {first ? <span class="rlc-chat-author">{mine ? t('socYou') : author(m)}</span> : null}
-              <span class="rlc-chat-text">{m.body}</span>
+              <span class="rlc-chat-text">{m.type === 'system' && ROOM_NOISE.has(m.body) ? `${author(m)} ${t(m.body === 'left_room' ? 'chatLeft' : 'chatJoined')}` : m.body}</span>
               <small>{messageTime(m.timestamp)}</small>
             </div>
           );

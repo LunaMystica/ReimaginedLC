@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '../../i18n';
 import type { Lcu } from '../../lcu';
 import { request } from '../../lcu/request';
+import { useAction } from '../../ui/useAction';
 import { ChatBody } from './Chat';
 
 /** Credenciais da sala, como lobby, seleção e pós-jogo as mandam. */
@@ -14,6 +15,8 @@ export interface RoomJoin {
 
 /** Salas que o usuário recolheu à mão: continuam recolhidas se o chat sair e voltar (ir ao perfil e voltar). */
 const collapsed = new Set<string>();
+/** Salas do pós-jogo em que o usuário ligou as mensagens dos jogadores (o client da Riot as esconde até pedir). */
+const optedIn = new Set<string>();
 /** Chat da sala aberto e à vista: o lobby sobe o nome da primeira vaga só enquanto ele ocupa o canto (lobby.css). */
 export const roomChatOpen = signal(false);
 /** Duração da animação de fechar (a mesma do CSS de `.rlc-ctx`). */
@@ -52,6 +55,16 @@ export function ContextChat({ lcu, roomId, join, hidden = false }: { lcu: Lcu; r
     roomChatOpen.value = shown;
     return () => void (roomChatOpen.value = false);
   }, [shown]);
+  const eog = join?.type === 'postGame' || conversation?.type === 'postGame';
+  // Religar o corpo do chat depois do pedido relê o histórico, já com as mensagens dos jogadores.
+  const [players, setPlayers] = useState(() => !!roomId && optedIn.has(roomId));
+  const togglePlayers = useAction(async () => {
+    const next = !players;
+    await request('POST', '/lol-chat/v1/conversations/eog-chat-toggle', next);
+    if (next) optedIn.add(roomId!);
+    else optedIn.delete(roomId!);
+    setPlayers(next);
+  });
   if (!conversation) return null;
   const unread = conversation.unreadMessageCount ?? 0;
   return (
@@ -61,7 +74,12 @@ export function ContextChat({ lcu, roomId, join, hidden = false }: { lcu: Lcu; r
         {!open && unread > 0 ? <span class="rlc-ctx-count">{unread}</span> : null}
         <span class="rlc-ctx-caret" aria-hidden="true" />
       </button>
-      {open || closing ? <ChatBody lcu={lcu} conversationId={conversation.id} /> : null}
+      {eog && open ? (
+        <button type="button" class="rlc-button rlc-ctx-players" aria-pressed={players} disabled={togglePlayers.pending} onClick={() => togglePlayers.run()}>
+          {t(players ? 'chatHidePlayers' : 'chatShowPlayers')}
+        </button>
+      ) : null}
+      {open || closing ? <ChatBody key={String(players)} lcu={lcu} conversationId={conversation.id} eog={eog} /> : null}
     </section>
   );
 }

@@ -449,3 +449,13 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 /* 32. Barra de cima meio transparente: a arte do fundo aparece por trás. */
 #rlc-root .rlc-app .rlc-rail { background: rgba(19, 21, 39, 0.55); backdrop-filter: blur(6px); }
 #rlc-root[data-glass] .rlc-app .rlc-rail::before { display: none; }
+
+/* 33. Pós-jogo: botão que liga as mensagens dos jogadores. */
+#rlc-root .rlc-ctx .rlc-ctx-players { flex: none; margin: 0 8px 6px; min-height: 32px; font-size: 12px; }
+
+/* 34. Lobby clássico: sua coluna mostra o mesmo fundo da tela, então a moldura diz onde ela começa e acaba. */
+#rlc-root .rlc-app .rlc-lobby[data-style="classic"] .rlc-stage > .rlc-col[data-local]::before {
+  content: ""; position: absolute; inset: 8px 4px 84px; z-index: 1; pointer-events: none;
+  border: 2px solid rgba(var(--my-accent-rgb, 244, 144, 196), 0.75); border-radius: 16px;
+  background: linear-gradient(transparent 55%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.2));
+}

@@ -369,3 +369,18 @@ test('festa aberta do amigo: id da festa na presença (pty), só aberta, com vag
   expect(openParty(friend())).toBe(null);
   expect(openParty(friend({ lol: { pty: '{quebrado' } }))).toBe(null);
 });
+
+test('chat do pós-jogo: mostra quem saiu e o botão pede à LCU as mensagens dos jogadores', async () => {
+  const lcu = withValues({ conversations: ready([{ id: 'fim-1@pvp.net', type: 'postGame', unreadMessageCount: 0 }]) });
+  fetchMock.mockImplementation(async (url: string) => (url === '/lol-chat/v1/conversations/fim-1%40pvp.net/messages' ? new Response(JSON.stringify([{ ...msg('s1', 'left_room'), type: 'system' }]), { status: 200 }) : new Response(null, { status: 204 })));
+  act(() => render(<ContextChat lcu={lcu} roomId="fim-1" />, root));
+  await settle();
+  await settle();
+  expect(root.querySelector('.rlc-chat-text')!.textContent).toContain('saiu da sala');
+  act(() => btn('Mostrar mensagens dos jogadores')!.click());
+  await settle();
+  const sent = calls('/lol-chat/v1/conversations/eog-chat-toggle');
+  expect(sent).toHaveLength(1);
+  expect((sent[0]![1] as RequestInit).body).toBe('true');
+  expect(btn('Ocultar mensagens dos jogadores')).toBeDefined();
+});
