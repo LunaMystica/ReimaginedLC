@@ -176,7 +176,6 @@
 }
 #rlc-root .rlc-app .rlc-rail-item { width: auto; min-width: 40px; height: 36px; padding: 0 12px; border: 0; border-radius: var(--rlc-radius-sm); font-size: 13px; font-weight: 700; white-space: nowrap; }
 #rlc-root .rlc-app .rlc-rail-item svg { display: none; }
-#rlc-root .rlc-app .rlc-rail-item::after { content: attr(aria-label); }
 #rlc-root .rlc-app .rlc-rail-item:hover { color: var(--rlc-color-text); background: var(--ui-muted); }
 #rlc-root .rlc-app .rlc-rail-item[aria-current="page"] { background: var(--ui-active); color: var(--rlc-color-text); }
 #rlc-root .rlc-app .rlc-rail-item:focus-visible { outline-offset: -2px; }
@@ -264,16 +263,6 @@
 #rlc-root .rlc-accent { width: 28px; height: 28px; border: 2px solid transparent; border-radius: 50%; background: #f490c4; cursor: pointer; }
 #rlc-root .rlc-accent[aria-pressed="true"] { border-color: var(--rlc-color-text); }
 #rlc-root .rlc-accent-hex { width: 110px; }
-
-/* 5. Icons only when the labels would not fit */
-@media (max-width: 1199px) {
-  #rlc-root .rlc-app .rlc-rail-item svg { display: block; }
-  #rlc-root .rlc-app .rlc-rail-item::after { content: none; }
-}
-@media (max-width: 1439px) {
-  #rlc-root .rlc-app[data-social="pinned"] .rlc-rail-item svg { display: block; }
-  #rlc-root .rlc-app[data-social="pinned"] .rlc-rail-item::after { content: none; }
-}
 
 /* 6. Clash hidden (label follows the client language, "Clash" in English and German) */
 #rlc-root .rlc-app .rlc-rail-item[aria-label="Clash"] { display: none; }
@@ -364,11 +353,6 @@
 #rlc-root .rlc-app .rlc-lobby:not([data-style="classic"]) .rlc-bar-end .rlc-button[data-variant="primary"] { min-width: 260px; min-height: 48px; font-family: var(--rlc-font-display); font-size: 20px; font-weight: 400; }
 #rlc-root .rlc-app[data-screen="lobby"] .rlc-lobby:not([data-style="classic"]) .rlc-bar-wrap { left: 24px; right: 24px; bottom: 20px; margin: 0 auto; }
 
-/* 18. Voltar para a sala: na barra do topo, ao lado de Opções, para nunca cobrir o conteúdo */
-#rlc-root .rlc-lobbypill { position: absolute; top: 14px; right: calc(var(--rlc-social-w, 64px) + 280px); z-index: 7; display: flex; align-items: center; gap: 8px; height: 36px; max-width: 260px; padding: 0 14px; border: 1px solid var(--rlc-color-accent); border-radius: var(--rlc-radius-md); background: var(--ui-active); color: var(--rlc-color-text); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
-#rlc-root .rlc-lobbypill small { overflow: hidden; text-overflow: ellipsis; color: var(--rlc-color-textMuted); font-size: 11px; font-weight: 600; }
-/* Janela estreita: só o título, sem o modo. */
-@media (max-width: 1359px) { #rlc-root .rlc-lobbypill small { display: none; } }
 
 /* 19. Sona inside the client */
 #rlc-root .rlc-sona { position: absolute; inset: 0; }
@@ -430,3 +414,23 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 /* Na tela de skins o nome já aparece no meio: o botão "Skins" repetido some, e só volta com a grade aberta. */
 #rlc-root .rlc-champselect .rlc-cs-skin-chip[aria-pressed="true"],
 #rlc-root .rlc-champselect .rlc-cs-skin-chip small { display: none; }
+
+/* 28. Barra de cima: Jogar à esquerda, páginas em palavras no meio, o resto em ícones à direita. */
+#rlc-root .rlc-app .rlc-rail { gap: 16px; }
+#rlc-root .rlc-app .rlc-rail-start, #rlc-root .rlc-app .rlc-rail-tabs, #rlc-root .rlc-app .rlc-rail-end { display: flex; align-items: center; height: 100%; }
+#rlc-root .rlc-app .rlc-rail-tabs { flex: 1; justify-content: center; gap: 4px; min-width: 0; }
+#rlc-root .rlc-app .rlc-rail-end { gap: 2px; }
+#rlc-root .rlc-app .rlc-rail-tabs .rlc-rail-item { height: 64px; padding: 0 12px; border-radius: 0; font-size: 14px; }
+#rlc-root .rlc-app .rlc-rail-tabs .rlc-rail-item:hover { background: transparent; }
+#rlc-root .rlc-app .rlc-rail-tabs .rlc-rail-item[aria-current="page"] { background: transparent; box-shadow: inset 0 -3px 0 var(--rlc-color-accent); }
+#rlc-root .rlc-app .rlc-rail-start .rlc-rail-item { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; min-width: 150px; padding: 0 18px; background: var(--rlc-color-accent); color: var(--rlc-color-onAccent); font-family: var(--rlc-font-display); font-size: 18px; font-weight: 400; }
+#rlc-root .rlc-app .rlc-rail-start .rlc-rail-item[aria-current="page"] { background: var(--ui-active); color: var(--rlc-color-text); box-shadow: inset 0 0 0 1px var(--rlc-color-accent); }
+#rlc-root .rlc-app .rlc-rail-detail { font-family: var(--rlc-font-body, inherit); font-size: 11px; font-weight: 700; opacity: 0.75; }
+#rlc-root .rlc-app .rlc-rail-end .rlc-rail-item { width: 40px; padding: 0; }
+#rlc-root .rlc-app .rlc-rail-end .rlc-rail-item svg { display: block; margin: auto; }
+#rlc-root .rlc-app .rlc-rail-end .rlc-rail-text { display: none; }
+@media (max-width: 1439px) {
+  #rlc-root .rlc-app[data-social="pinned"] .rlc-rail { gap: 8px; padding-left: 12px; }
+  #rlc-root .rlc-app[data-social="pinned"] .rlc-rail-tabs .rlc-rail-item { padding: 0 6px; font-size: 13px; }
+  #rlc-root .rlc-app[data-social="pinned"] .rlc-rail-start .rlc-rail-item { min-width: 0; }
+}

@@ -1,13 +1,19 @@
-import { Fragment } from 'preact';
-
 export interface RailItem {
   id: string;
   label: string;
   active?: boolean;
   /** Ponto dourado: há algo para resgatar ali. */
   dot?: boolean;
+  /** Texto do botão quando difere do nome acessível. */
+  text?: string;
+  /** Detalhe pequeno ao lado do texto (vagas do lobby). */
+  detail?: string;
   onSelect: () => void;
 }
+
+// Barra de cima em três partes: a ação principal à esquerda, as páginas em palavras no meio, as de uso ocasional como ícones à direita.
+const START = new Set(['play', 'lobby']);
+const END = new Set(['loot', 'events', 'clash', 'sona', 'settings']);
 
 // Ícones de traço simples (24x24), por id de item. Item sem ícone mostra a inicial.
 const ICONS: Record<string, string> = {
@@ -35,25 +41,25 @@ const ICONS: Record<string, string> = {
   original: 'M14 4h6v6m0-6-9 9M18 14v6H4V6h6',
 };
 
-/** Trilho lateral. O último item fica no pé do trilho. Cada item mostra um ícone e tem o rótulo como nome acessível. */
+/** Barra de navegação. Cada item tem o rótulo como nome acessível. */
 export function Rail({ items }: { items: RailItem[] }) {
+  const button = (item: RailItem) => (
+    <button key={item.id} type="button" class="rlc-rail-item" title={item.label} aria-label={item.label} aria-current={item.active ? 'page' : undefined} onClick={item.onSelect}>
+      {ICONS[item.id] ? (
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d={ICONS[item.id]} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+        </svg>
+      ) : null}
+      <span class="rlc-rail-text">{item.text ?? item.label}</span>
+      {item.detail ? <small class="rlc-rail-detail">{item.detail}</small> : null}
+      {item.dot ? <span class="rlc-rail-dot" aria-hidden="true" /> : null}
+    </button>
+  );
   return (
     <nav class="rlc-rail">
-      {items.map((item, i) => (
-        <Fragment key={item.id}>
-          {i === items.length - 1 && items.length > 1 ? <div class="rlc-rail-spacer" /> : null}
-          <button type="button" class="rlc-rail-item" title={item.label} aria-label={item.label} aria-current={item.active ? 'page' : undefined} onClick={item.onSelect}>
-            {ICONS[item.id] ? (
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path d={ICONS[item.id]} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
-              </svg>
-            ) : (
-              item.label.charAt(0).toUpperCase()
-            )}
-            {item.dot ? <span class="rlc-rail-dot" aria-hidden="true" /> : null}
-          </button>
-        </Fragment>
-      ))}
+      <div class="rlc-rail-start">{items.filter((i) => START.has(i.id)).map(button)}</div>
+      <div class="rlc-rail-tabs">{items.filter((i) => !START.has(i.id) && !END.has(i.id)).map(button)}</div>
+      <div class="rlc-rail-end">{items.filter((i) => END.has(i.id)).map(button)}</div>
     </nav>
   );
 }

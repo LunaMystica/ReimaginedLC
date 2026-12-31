@@ -17,7 +17,7 @@ import { applyTheme, mediaUrl } from '../theme/apply';
 import type { ThemeEngine } from '../theme/engine';
 import { MediaBackground } from '../ui/MediaBackground';
 import { profileRequest } from './nav';
-import { Rail } from '../ui/Rail';
+import { Rail, type RailItem } from '../ui/Rail';
 import { Boundary, ScreenBoundary } from './Boundary';
 import { enabled, hideRiot, shown as layerShown } from './layer';
 import { Confirm } from './overlays/Confirm';
@@ -49,7 +49,6 @@ import { exposeShell } from './devhook';
 import { LiveGame, usePrefetchLive } from '../screens/live/LiveGame';
 import { hasSona } from './sona';
 import { SonaView } from './SonaView';
-import { LobbyPill } from './LobbyPill';
 
 /** Item do trilho para as telas do fluxo da partida. */
 // Telas fora da abertura: chunks sob demanda, resolvidos relativos ao index.js (import.meta.url).
@@ -272,7 +271,7 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
   if (!visible || screen === null) return null;
 
   const bare = page === 'home' && !shownView && prefs.value.homeBare;
-  const withPanelClose = (items: Array<{ id: string; label: string; active?: boolean; onSelect: () => void }>) =>
+  const withPanelClose = (items: RailItem[]) =>
     items.map((i) => ({ ...i, onSelect: () => (setPanel(null), i.onSelect()) }));
   const openChat = async (f: LolChatFriendResource) => {
     // A conversa 1:1 tem o id do amigo; criada na LCU na primeira vez.
@@ -350,8 +349,20 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
             // Início e Lobby seguem a fase do gameflow; Perfil, Coleção e Configurações abrem por cima dela, fora da partida.
             { id: 'home', label: t('home'), active: page === 'home' && !shownView && panel !== 'modes', onSelect: () => (setView(null), setAtHome(true)) },
             // Jogar sempre à mão fora da partida (o Início só com o fundo esconde o botão grande): abre a escolha de modo.
-            ...(screen === 'home' || screen === 'lobby' ? [{ id: 'play', label: t('play'), active: panel === 'modes', onSelect: () => setPanel(panel === 'modes' ? null : 'modes') }] : []),
-            ...(lcu.lobby.value.data ? [{ id: 'lobby', label: t('lobby'), active: page === 'lobby' && !shownView, onSelect: () => (setView(null), setAtHome(false)) }] : []),
+            // Com lobby aberto, o mesmo lugar leva de volta a ele.
+            ...((screen === 'home' || screen === 'lobby') && !lcu.lobby.value.data ? [{ id: 'play', label: t('play'), active: panel === 'modes', onSelect: () => setPanel(panel === 'modes' ? null : 'modes') }] : []),
+            ...(lcu.lobby.value.data
+              ? [
+                  {
+                    id: 'lobby',
+                    label: t('lobby'),
+                    text: page === 'lobby' && !shownView ? t('lobby') : t('lbBack'),
+                    detail: `${lcu.lobby.value.data.members.length}/${lcu.lobby.value.data.gameConfig.maxLobbySize}`,
+                    active: page === 'lobby' && !shownView,
+                    onSelect: () => (setView(null), setAtHome(false)),
+                  },
+                ]
+              : []),
             ...(RAIL[screen] ? [{ id: screen, label: t(RAIL[screen]!), active: page === screen && !shownView, onSelect: () => (setView(null), setAtHome(false)) }] : []),
             ...(screen === 'ingame' ? [{ id: 'live', label: t('navLive'), active: shownView === 'live', onSelect: () => setView('live') }] : []),
             ...(screen === 'ingame' && hasSona() ? [{ id: 'sona', label: t('navSona'), active: shownView === 'sona', onSelect: () => setView('sona') }] : []),
@@ -454,7 +465,6 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
             }}
           />
         ) : null}
-        {free && !(page === 'lobby' && !shownView) && shownView !== 'settings' && shownView !== 'sona' && panel === null ? <LobbyPill lcu={lcu} onOpen={() => (setView(null), setAtHome(false))} /> : null}
         <QueuePill lcu={lcu} onLobby={page === 'lobby' && !shownView} onOpen={() => (setPanel(null), setView(null), setAtHome(false))} />
         <Rewards lcu={lcu} />
         <InvitationCards invitations={lcu.invitations.value.data ?? []} queues={lcu.queues.value.data ?? []} name={lcu.name} />

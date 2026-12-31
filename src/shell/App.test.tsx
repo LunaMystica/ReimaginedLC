@@ -5,7 +5,7 @@ import { setLocale } from '../i18n';
 import type { Lcu, StoreState } from '../lcu';
 import type { ResolvedTheme } from '../theme/resolve';
 import type { ThemeEngine } from '../theme/engine';
-import { fakeLcu, fakeThemes, friend as friendFixture, invitation, leader as leaderFixture, lobby as lobbyFixture, queue, readyCheck, search as searchFixture, session as sessionFixture } from '../test/fixtures';
+import { fakeLcu, fakeThemes, friend as friendFixture, invitation, leader as leaderFixture, lobby as lobbyFixture, queue, readyCheck, search as searchFixture, session as sessionFixture, member } from '../test/fixtures';
 import { background } from '../theme/background';
 import { DEFAULT_BG } from '../theme/background';
 import { App, RIOT_ROOT_ID } from './App';
@@ -674,13 +674,16 @@ test('música da tela inicial: aba em quadro (site da Riot, como Worlds) cala a 
   vi.unstubAllGlobals();
 });
 
-test('trilho tem Espólios entre Coleção e Eventos e abre a vista própria; ponto marca item novo', async () => {
+test('barra tem Espólios e Eventos nos ícones; Espólios abre a vista própria; ponto marca item novo', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('[]', { status: 200 })));
   enabled.value = true;
   mount();
   await flush();
   const labels = [...root.querySelectorAll('.rlc-rail-item')].map((b) => b.getAttribute('aria-label'));
-  expect(labels.slice(labels.indexOf('Coleção'), labels.indexOf('Coleção') + 3)).toEqual(['Coleção', 'Espólios', 'Eventos']);
+  // Palavras no meio; Espólios e Eventos viram ícones à direita.
+  expect(labels.indexOf('Espólios')).toBeGreaterThan(labels.indexOf('Coleção'));
+  expect(labels.indexOf('Eventos')).toBe(labels.indexOf('Espólios') + 1);
+  expect(root.querySelector('.rlc-rail-end .rlc-rail-item[aria-label="Espólios"]')).not.toBeNull();
   const loot = () => root.querySelector<HTMLButtonElement>('.rlc-rail-item[aria-label="Espólios"]')!;
   expect(loot().querySelector('svg')).not.toBeNull();
   expect(loot().querySelector('.rlc-rail-dot')).toBeNull();
@@ -853,7 +856,7 @@ test('Jogar no trilho, logo abaixo do Início, abre e fecha a escolha de modo (t
   mount();
   await flush();
   const items = [...root.querySelectorAll('.rlc-rail-item')].map((b) => b.getAttribute('aria-label'));
-  expect(items.slice(0, 2)).toEqual(['Início', 'Jogar']);
+  expect(items.slice(0, 2)).toEqual(['Jogar', 'Início']);
   const play = root.querySelector<HTMLButtonElement>('.rlc-rail-item[aria-label="Jogar"]')!;
   play.click();
   await flush();
@@ -1005,4 +1008,22 @@ test('com a opção ligada, a partida ao vivo abre sozinha quando o jogo começa
   phase.value = ready('InProgress');
   await flush();
   expect(root.querySelector('.rlc-live')).not.toBeNull();
+});
+
+test('barra: com lobby aberto, o botão principal leva de volta a ele no lugar do Jogar', async () => {
+  enabled.value = true;
+  prefs.value = { ...DEFAULT_PREFS };
+  lcu.gameflowPhase.value = ready('Lobby');
+  lcu.lobby.value = ready(lobbyFixture([member()]));
+  mount();
+  await flush();
+  const main = () => root.querySelector<HTMLButtonElement>('.rlc-rail-start .rlc-rail-item')!;
+  expect(root.querySelector('.rlc-rail-item[aria-label="Jogar"]')).toBeNull();
+  expect(main().textContent).toContain('1/5');
+  root.querySelector<HTMLButtonElement>('.rlc-rail-item[aria-label="Perfil"]')!.click();
+  await flush();
+  expect(main().textContent).toContain('Voltar ao lobby');
+  main().click();
+  await flush();
+  expect(main().getAttribute('aria-current')).toBe('page');
 });
