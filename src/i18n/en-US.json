@@ -1379,7 +1379,7 @@
   "penLowPrio": "Low priority queue",
   "penMember": "party member",
   "qpReady": "Ready",
-  "qpNotReady": "Not ready",
+  "qpCancelReady": "Cancel ready",
   "qpEdit": "Champion & skin",
   "qpViewChampion": "Champion",
   "qpViewSkin": "Skin"

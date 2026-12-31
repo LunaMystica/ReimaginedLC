@@ -439,24 +439,45 @@ test('fila de baixa prioridade mostra a espera', () => {
   expect(root.querySelector('.rlc-bar-error')!.textContent).toBe('Fila de baixa prioridade 2:00');
 });
 
-test('Jogo Rápido: quem não é líder tem o Pronto (liga e desliga) e o botão de campeão e skin', async () => {
+test('Jogo Rápido: o botão conta os prontos e, depois do Pronto, o Sair vira Cancelar pronto', async () => {
   const slot = { championId: 103, skinId: 103000, positionPreference: 'MIDDLE', perks: '', spell1: 4, spell2: 14 };
   const full = [slot, { ...slot, championId: 40, positionPreference: 'TOP' }];
-  for (const [isReady, label, body] of [[false, 'Pronto', '1'], [true, 'Não estou pronto', '0']] as const) {
+  const show = (iLead: boolean, meReady: boolean, otherReady: boolean) => {
     fetchMock.mockClear();
-    const boss = leader({ summonerName: 'Zeca', playerSlots: full });
-    const mine = member({ summonerName: 'Fulano', ready: isReady, playerSlots: full });
-    const base = lobby([boss, mine], mine);
-    mount(withSignals({ lobby: ready({ ...base, gameConfig: { ...base.gameConfig, showQuickPlaySlotSelection: true } }) }));
-    await settle();
-    expect(btn('Campeão e skin')).toBeDefined();
-    const action = root.querySelector<HTMLButtonElement>('.rlc-bar-end button')!;
-    expect(action.textContent).toBe(label);
-    await act(async () => action.click());
-    const sent = call('/lol-lobby/v1/parties/ready')!;
-    expect([sent[1].method, sent[1].body]).toEqual(['PUT', body]);
+    const make = iLead ? [leader, member] : [member, leader];
+    const mine = make[0]!({ summonerName: 'Fulano', puuid: 'eu', ready: meReady, playerSlots: full });
+    const other = make[1]!({ summonerName: 'Zeca', puuid: 'outro', ready: otherReady, playerSlots: full });
+    const base = lobby([mine, other], mine);
     render(null, root);
-  }
+    mount(withSignals({ lobby: ready({ ...base, canStartActivity: true, gameConfig: { ...base.gameConfig, showQuickPlaySlotSelection: true } }) }));
+  };
+  const main = () => root.querySelector<HTMLButtonElement>('.rlc-bar-end button')!;
+  const sent = () => {
+    const c = call('/lol-lobby/v1/parties/ready')!;
+    return [c[1].method, c[1].body];
+  };
+
+  show(false, false, true);
+  await settle();
+  expect(btn('Campeão e skin')).toBeDefined();
+  expect(main().textContent).toBe('Pronto 1/2');
+  await act(async () => main().click());
+  expect(sent()).toEqual(['PUT', '1']);
+
+  show(false, true, false);
+  await settle();
+  expect(main().disabled).toBe(true);
+  expect(btn('Sair')).toBeUndefined();
+  await act(async () => btn('✕ Cancelar pronto')!.click());
+  expect(sent()).toEqual(['PUT', '0']);
+
+  // Líder: conta enquanto falta alguém; com os outros prontos, busca.
+  show(true, false, false);
+  await settle();
+  expect(main().textContent).toBe('Pronto 0/2');
+  show(true, false, true);
+  await settle();
+  expect(main().textContent).toBe('Encontrar partida');
 });
 
 test('Jogo Rápido: sem campeão nas duas vagas o Pronto fica desligado', () => {

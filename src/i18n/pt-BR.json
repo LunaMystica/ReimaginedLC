@@ -1379,7 +1379,7 @@
   "penLowPrio": "Fila de baixa prioridade",
   "penMember": "alguém do grupo",
   "qpReady": "Pronto",
-  "qpNotReady": "Não estou pronto",
+  "qpCancelReady": "Cancelar pronto",
   "qpEdit": "Campeão e skin",
   "qpViewChampion": "Campeão",
   "qpViewSkin": "Skin"

@@ -224,6 +224,7 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
         </Stage>
       );
     }
+    const waiting = quickPlay ? readyState(local, data.members, leader) : null;
     bar = (
       <LobbyBar
         lcu={lcu}
@@ -232,8 +233,9 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
         onTitle={leader ? onModes : undefined}
         leader={leader}
         partyType={data.partyType}
+        readied={waiting?.readied}
         // Jogo Rápido: a LCU deixa `canStartActivity` ligado mesmo com vaga inválida; a restrição QP é quem diz.
-        start={leader ? { label: t('findMatch'), path: '/lol-lobby/v2/lobby/matchmaking/search', enabled: data.canStartActivity && !(quickPlay && quickPlayProblem(data.restrictions, data.scarcePositions)) } : quickPlay ? readyAction(local) : null}
+        start={waiting ? waiting.start : leader ? { label: t('findMatch'), path: '/lol-lobby/v2/lobby/matchmaking/search', enabled: data.canStartActivity && !(quickPlay && quickPlayProblem(data.restrictions, data.scarcePositions)) } : null}
       >
         {arena && (leader || local.allowedInviteOthers) ? (
           <button type="button" class="rlc-button" data-variant="pill" onClick={() => setPanel('invite')}>
@@ -302,9 +304,22 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
   );
 }
 
-/** Pronto do Jogo Rápido (quem não é líder; o líder fica pronto ao buscar). Só liga com as vagas preenchidas. */
-function readyAction(me: Participant) {
-  return { label: t(me.ready ? 'qpNotReady' : 'qpReady'), path: '/lol-lobby/v1/parties/ready', put: me.ready ? 0 : 1, enabled: me.ready || slotsFilled(me.playerSlots) };
+const READY = '/lol-lobby/v1/parties/ready';
+
+/**
+ * Pronto do Jogo Rápido em grupo: o botão conta quem já está pronto ("Pronto 1/2"), para todos. O líder passa a ter o
+ * Encontrar partida quando os outros já estão prontos (ele fica pronto ao buscar). Sozinho, nada muda (null).
+ */
+function readyState(me: Participant, members: Participant[], leader: boolean) {
+  const humans = members.filter((m) => !m.isBot);
+  if (humans.length < 2) return null;
+  const others = humans.filter((m) => m.puuid !== me.puuid);
+  if (leader && others.every((m) => m.ready)) return null;
+  const count = others.filter((m) => m.ready).length + (me.ready ? 1 : 0);
+  return {
+    readied: me.ready,
+    start: { label: `${t('qpReady')} ${count}/${humans.length}`, path: READY, put: 1, enabled: !me.ready && slotsFilled(me.playerSlots) },
+  };
 }
 
 /** Posições de um palco de `size` vagas, do meio para os lados: 5 → 2, 1, 3, 0, 4. */
@@ -332,11 +347,14 @@ interface BarProps {
   partyType?: string;
   /** Ação principal: a do líder (Encontrar partida ou Iniciar) ou o Pronto de quem não é líder no Jogo Rápido. */
   start: { label: string; path: string; enabled: boolean; put?: number } | null;
+  /** Já deu Pronto no Jogo Rápido: o Sair vira "cancelar o pronto", como o X do client. */
+  readied?: boolean;
   children?: ComponentChildren;
 }
 
 /** Barra flutuante do Palco. Em busca, vira cronômetro com estimativa e Cancelar. */
-export function LobbyBar({ lcu, title, subtitle, onTitle, leader, partyType, start, children }: BarProps) {
+export function LobbyBar({ lcu, title, subtitle, onTitle, leader, partyType, start, readied, children }: BarProps) {
+  const unready = useAction(() => request('PUT', READY, 0));
   const leave = useAction(() => request('DELETE', '/lol-lobby/v2/lobby'));
   const begin = useAction((path: string, put?: number) => (put === undefined ? request('POST', path) : request('PUT', path, put)));
   const cancel = useAction(() => request('DELETE', '/lol-lobby/v2/lobby/matchmaking/search'));
@@ -390,11 +408,15 @@ export function LobbyBar({ lcu, title, subtitle, onTitle, leader, partyType, sta
           </button>
         ) : null}
         {children}
-        {!searching ? (
+        {searching ? null : readied ? (
+          <button type="button" class="rlc-button" data-variant="danger" disabled={unready.pending} onClick={() => unready.run()}>
+            ✕ {t('qpCancelReady')}
+          </button>
+        ) : (
           <button type="button" class="rlc-button" data-variant="danger" disabled={leave.pending} onClick={() => leave.run()}>
             {t('leave')}
           </button>
-        ) : null}
+        )}
         {/* A LCU lista o próprio jogador (quem criou a sala) como convite aceito: fica de fora. */}
         <Invites
           invitations={(lcu.lobby.value.data?.invitations ?? []).filter((v) => v.toPuuid !== lcu.lobby.value.data?.localMember.puuid)}
