@@ -1,4 +1,4 @@
-import { prefs, setPrefs } from '../../shell/prefs';
+import { prefs, toggleFavChamp } from '../../shell/prefs';
 import { t, type TextKey } from '../../i18n';
 import type { Champion } from '../../data/gamedata';
 import { request } from '../../lcu/request';
@@ -176,7 +176,7 @@ export function Bench({ session, champions, subset, pickable, readOnly = false }
             data-fav={fav ? 'true' : undefined}
             onContextMenu={(e) => {
               e.preventDefault();
-              setPrefs({ favChamps: fav ? prefs.value.favChamps.filter((x) => x !== championId) : [...prefs.value.favChamps, championId] });
+              toggleFavChamp(championId);
             }}
             disabled={readOnly || swap.pending || cooldown || fresh.has(championId) || wait || locked}
             onClick={() => swap.run(championId)}

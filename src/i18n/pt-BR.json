@@ -1341,5 +1341,10 @@
   "lvWin": "Vitória",
   "lvLoss": "Derrota",
   "lvPlayers": "Jogadores",
-  "lvNoHistory": "Nenhuma partida recente."
+  "lvNoHistory": "Nenhuma partida recente.",
+  "stLobbyStyle": "Visual do lobby",
+  "stLobbyStyleDesc": "Como o lobby aparece.",
+  "stLobbyMixed": "Misto",
+  "stLobbyCards": "Cartas",
+  "stLobbyClassic": "Clássico"
 }

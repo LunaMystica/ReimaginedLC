@@ -31,7 +31,7 @@ export interface VitrineDetail {
  * Vitrine da Coleção: busca e chips no topo, grade densa de retratos com nome centralizado no pé.
  * Clicar num retrato chama `onPick`; quem chama decide se abre a gaveta (`detail`) ou age direto (equipar ícone).
  */
-export function Vitrine({ items, tools, placeholder, square = false, onPick, detail, onClose }: { items: VitrineItem[]; tools?: ComponentChildren; placeholder: string; square?: boolean; onPick: (item: VitrineItem) => void; detail: VitrineDetail | null; onClose: () => void }) {
+export function Vitrine({ items, tools, placeholder, square = false, onPick, onMark, detail, onClose }: { items: VitrineItem[]; tools?: ComponentChildren; placeholder: string; square?: boolean; onPick: (item: VitrineItem) => void; onMark?: (item: VitrineItem) => void; detail: VitrineDetail | null; onClose: () => void }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLocaleLowerCase();
   const list = q ? items.filter((i) => `${i.name} ${i.search ?? ''}`.toLocaleLowerCase().includes(q)) : items;
@@ -45,7 +45,7 @@ export function Vitrine({ items, tools, placeholder, square = false, onPick, det
         {list.length ? null : <p class="rlc-muted">{t('colEmpty')}</p>}
         {list.map((i, n) => [
           i.group && i.group !== list[n - 1]?.group ? <h3 key={`g${i.group}`} class="rlc-vt-group">{i.group}</h3> : null,
-          <button type="button" key={i.id} class="rlc-vt-tile" aria-label={i.name} title={i.name} data-owned={i.owned ? 'true' : 'false'} onClick={() => onPick(i)}>
+          <button type="button" key={i.id} class="rlc-vt-tile" aria-label={i.name} title={i.name} data-owned={i.owned ? 'true' : 'false'} onClick={() => onPick(i)} onContextMenu={onMark && ((e) => (e.preventDefault(), onMark(i)))}>
             {i.art ? <img src={i.art} alt="" loading="lazy" decoding="async" /> : null}
             {i.pill ? <span class="rlc-vt-pill">{i.pill}</span> : null}
             <span class="rlc-vt-name">{i.name}</span>

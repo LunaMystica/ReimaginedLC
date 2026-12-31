@@ -255,21 +255,24 @@
 #rlc-root .rlc-champselect:not([data-arena]) .rlc-cs-cell > .rlc-cs-intent { right: 36px; bottom: 4px; width: 30px; height: 30px; }
 
 /* 17. Lobby: header, player cards in the middle, actions centred below */
-#rlc-root .rlc-app .rlc-lobby { background: radial-gradient(120% 80% at 50% 0%, rgba(var(--my-accent-rgb, 30, 70, 100), 0.16), transparent 60%); padding-bottom: 168px; }
+#rlc-root .rlc-app .rlc-lobby:not([data-style="classic"]) { background: radial-gradient(120% 80% at 50% 0%, rgba(var(--my-accent-rgb, 30, 70, 100), 0.16), transparent 60%); padding-bottom: 168px; }
 #rlc-root .rlc-lobby-head { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 18px 24px 0; }
 #rlc-root .rlc-lobby-head .rlc-emblem { width: 40px; height: 40px; margin: 0; color: var(--rlc-color-accent); }
 #rlc-root .rlc-lobby-head h2 { margin: 0; font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; }
 #rlc-root .rlc-lobby-head small { color: var(--rlc-color-textMuted); }
-#rlc-root .rlc-app .rlc-lobby .rlc-stage { align-items: center; justify-content: center; gap: 14px; padding: 8px 24px; min-height: 0; }
-#rlc-root .rlc-app .rlc-lobby .rlc-stage > .rlc-col { flex: 0 1 210px; height: 100%; max-height: 400px; padding: 0 6px 16px; border: 1px solid var(--rlc-color-border); background-color: var(--rlc-color-surface); overflow: visible; }
-#rlc-root .rlc-app .rlc-lobby .rlc-stage > .rlc-col[data-local="true"] { border-color: var(--rlc-color-accent); box-shadow: 0 0 24px rgba(var(--my-accent-rgb, 200, 170, 110), 0.3); }
-#rlc-root .rlc-app .rlc-lobby .rlc-stage > .rlc-col[data-empty="true"] { padding: 0; border-style: dashed; background: rgba(1, 10, 19, 0.5); }
-#rlc-root .rlc-app .rlc-lobby .rlc-stage > .rlc-col::after { inset: 30% 0 0; }
-#rlc-root .rlc-app .rlc-lobby[data-custom="true"] .rlc-stage > .rlc-col { max-height: 230px; }
-#rlc-root .rlc-app .rlc-lobby .rlc-bar { flex-wrap: wrap; justify-content: center; padding: 0; border: 0; background: transparent; backdrop-filter: none; }
-#rlc-root .rlc-app .rlc-lobby .rlc-bar-end { order: -1; flex-basis: 100%; justify-content: center; margin: 0; }
-#rlc-root .rlc-app .rlc-lobby .rlc-bar-end .rlc-button[data-variant="primary"] { min-width: 260px; }
-#rlc-root .rlc-app[data-screen="lobby"] .rlc-bar-wrap { left: 24px; right: 24px; bottom: 20px; margin: 0 auto; }
+#rlc-root .rlc-app .rlc-lobby[data-style="cards"] .rlc-stage { align-items: center; justify-content: center; gap: 14px; padding: 8px 24px; min-height: 0; }
+#rlc-root .rlc-app .rlc-lobby[data-style="cards"] .rlc-stage > .rlc-col { flex: 0 1 210px; height: 100%; max-height: 400px; padding: 0 6px 16px; border: 1px solid var(--rlc-color-border); background-color: var(--rlc-color-surface); overflow: visible; }
+#rlc-root .rlc-app .rlc-lobby[data-style="cards"] .rlc-stage > .rlc-col[data-local="true"] { border-color: var(--rlc-color-accent); box-shadow: 0 0 24px rgba(var(--my-accent-rgb, 200, 170, 110), 0.3); }
+#rlc-root .rlc-app .rlc-lobby[data-style="cards"] .rlc-stage > .rlc-col[data-empty="true"] { padding: 0; border-style: dashed; background: rgba(1, 10, 19, 0.5); }
+#rlc-root .rlc-app .rlc-lobby[data-style="cards"] .rlc-stage > .rlc-col::after { inset: 30% 0 0; }
+#rlc-root .rlc-app .rlc-lobby[data-style="cards"][data-custom="true"] .rlc-stage > .rlc-col { max-height: 230px; }
+#rlc-root .rlc-app .rlc-lobby:not([data-style="classic"]) .rlc-bar { flex-wrap: wrap; justify-content: center; padding: 0; border: 0; background: transparent; backdrop-filter: none; }
+#rlc-root .rlc-app .rlc-lobby:not([data-style="classic"]) .rlc-bar-end { order: -1; flex-basis: 100%; justify-content: center; margin: 0; }
+#rlc-root .rlc-app .rlc-lobby:not([data-style="classic"]) .rlc-bar-end .rlc-button[data-variant="primary"] { min-width: 260px; }
+#rlc-root .rlc-app[data-screen="lobby"] .rlc-lobby:not([data-style="classic"]) .rlc-bar-wrap { left: 24px; right: 24px; bottom: 20px; margin: 0 auto; }
+/* Mistura: as colunas altas de antes, com o cabeçalho e as ações do visual novo. */
+#rlc-root .rlc-app .rlc-lobby[data-style="mixed"] .rlc-stage { padding-top: 14px; min-height: 0; }
+#rlc-root .rlc-app .rlc-lobby[data-style="mixed"] .rlc-col[data-local="true"] { box-shadow: inset 0 0 0 1px var(--rlc-color-accent), inset 0 -80px 80px -40px rgba(var(--my-accent-rgb, 200, 170, 110), 0.3); }
 
 /* 18. Back to lobby */
 #rlc-root .rlc-lobbypill { position: absolute; right: 80px; bottom: 20px; z-index: 7; display: flex; flex-direction: column; align-items: flex-start; padding: 8px 18px; border: 2px solid var(--rlc-color-accent); background: var(--rlc-color-bg); color: var(--rlc-color-text); font: inherit; cursor: pointer; }
@@ -285,3 +288,8 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 /* 20. ARAM favourites and Blue Essence */
 #rlc-root .rlc-cs-bench .rlc-cs-champ[data-fav="true"] { border: 2px solid var(--rlc-color-accent); box-shadow: 0 0 12px rgba(var(--my-accent-rgb, 200, 170, 110), 0.9); }
 #rlc-root .rlc-sto-emporium { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; padding: 8px 24px; font-size: 12px; }
+
+/* 21. Favoritos gerais */
+#rlc-root .rlc-cs-gfav { position: absolute; top: 2px; left: 2px; z-index: 2; padding: 0 4px; border: 0; background: rgba(1, 10, 19, 0.7); color: var(--rlc-color-textMuted); font-size: 13px; opacity: 0; cursor: pointer; }
+#rlc-root .rlc-cs-tile:hover .rlc-cs-gfav, #rlc-root .rlc-cs-gfav:focus-visible { opacity: 1; }
+#rlc-root .rlc-cs-gfav[aria-pressed="true"] { opacity: 1; color: var(--rlc-color-accent); }

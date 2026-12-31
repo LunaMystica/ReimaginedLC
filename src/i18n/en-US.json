@@ -1341,5 +1341,10 @@
   "lvWin": "Victory",
   "lvLoss": "Defeat",
   "lvPlayers": "Players",
-  "lvNoHistory": "No recent matches."
+  "lvNoHistory": "No recent matches.",
+  "stLobbyStyle": "Lobby style",
+  "stLobbyStyleDesc": "How the lobby looks.",
+  "stLobbyMixed": "Mixed",
+  "stLobbyCards": "Cards",
+  "stLobbyClassic": "Classic"
 }

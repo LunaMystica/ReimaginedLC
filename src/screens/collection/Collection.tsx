@@ -1,3 +1,4 @@
+import { prefs, toggleFavChamp } from '../../shell/prefs';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { locale, t, type TextKey } from '../../i18n';
@@ -278,7 +279,8 @@ const band = (level: number) => (level >= 10 ? '10' : level >= 5 ? '5' : level >
 const BANDS = ['10', '5', '1', '0'];
 
 function ChampionsTab({ lcu, champions, skins, skinData, ownedInv, mastery }: Shared) {
-  const [f, set] = useSaved('champions', { lane: '', role: '', own: 'all', mastery: '', sort: 'name' });
+  const [f, set] = useSaved('champions', { lane: '', role: '', own: 'all', mastery: '', sort: 'name', fav: '' });
+  const stars = prefs.value.favChamps;
   const [sel, setSel] = useState<number | null>(null);
   const lanes = lcu.lanes.value.data ?? {};
   const masteryOf = new Map(mastery.map((m) => [m.championId, m]));
@@ -287,6 +289,7 @@ function ChampionsTab({ lcu, champions, skins, skinData, ownedInv, mastery }: Sh
   const laneOf = (c: Champion): string[] => lanes[String(c.id)]?.recommendedPositions ?? [];
   const tests = {
     own: (c: Champion) => ownTest(f.own, !!c.ownership?.owned),
+    fav: (c: Champion) => !f.fav || stars.includes(c.id),
     lane: (c: Champion) => !f.lane || laneOf(c).includes(f.lane),
     role: (c: Champion) => !f.role || c.roles.includes(f.role),
     mastery: (c: Champion) => !f.mastery || levelBand(c) === f.mastery,
@@ -294,10 +297,10 @@ function ChampionsTab({ lcu, champions, skins, skinData, ownedInv, mastery }: Sh
   const laneRows = facet(champions, tests, 'lane');
   const laneN = tally(laneRows, laneOf);
   const sorts: Record<string, Cmp<Champion>> = { name: () => 0, mastery: (a, b) => points(b.id) - points(a.id), recent: (a, b) => (b.purchased ?? 0) - (a.purchased ?? 0) };
-  const list = facet(champions, tests).sort((a, b) => (sorts[f.sort] ?? sorts.name!)(a, b) || a.name.localeCompare(b.name));
+  const list = facet(champions, tests).sort((a, b) => Number(stars.includes(b.id)) - Number(stars.includes(a.id)) || (sorts[f.sort] ?? sorts.name!)(a, b) || a.name.localeCompare(b.name));
   const items: VitrineItem[] = list.map((c) => {
     const m = masteryOf.get(c.id);
-    return { id: c.id, name: c.name, art: c.baseLoadScreenPath || c.squarePortraitPath, owned: !!c.ownership?.owned, pill: !c.ownership?.owned ? t('colNotOwned') : m ? `M${m.championLevel}` : undefined };
+    return { id: c.id, name: c.name, art: c.baseLoadScreenPath || c.squarePortraitPath, owned: !!c.ownership?.owned, pill: [stars.includes(c.id) ? '♥' : '', !c.ownership?.owned ? t('colNotOwned') : m ? `M${m.championLevel}` : ''].filter(Boolean).join(' ') || undefined };
   });
   const c = sel === null ? undefined : champions.find((x) => x.id === sel);
   const m = c && masteryOf.get(c.id);
@@ -308,6 +311,9 @@ function ChampionsTab({ lcu, champions, skins, skinData, ownedInv, mastery }: Sh
         kicker: c.title,
         body: (
           <>
+            <button type="button" class="rlc-button" aria-pressed={stars.includes(c.id)} onClick={() => toggleFavChamp(c.id)}>
+              ♥ {t(stars.includes(c.id) ? 'favRemove' : 'favAdd')}
+            </button>
             <p class="rlc-vt-line">{c.roles.map((r) => t(`role_${r}` as TextKey)).join(' · ')}</p>
             {m ? <p class="rlc-vt-line">{masteryLine(m)}</p> : null}
             {!c.ownership?.owned ? <p class="rlc-vt-line">{t('colNotOwned')}</p> : null}
@@ -322,6 +328,7 @@ function ChampionsTab({ lcu, champions, skins, skinData, ownedInv, mastery }: Sh
       items={items}
       placeholder={t('searchChampion')}
       onPick={(i) => setSel(Number(i.id))}
+      onMark={(i) => toggleFavChamp(Number(i.id))}
       detail={detail}
       onClose={() => setSel(null)}
       tools={
@@ -334,6 +341,9 @@ function ChampionsTab({ lcu, champions, skins, skinData, ownedInv, mastery }: Sh
               {t(positionKey(l)!)}
             </Chip>
           ))}
+          <Chip on={!!f.fav} count={facet(champions, tests, 'fav').filter((c) => stars.includes(c.id)).length} onClick={() => set({ fav: f.fav ? '' : '1' })}>
+            ♥ {t('favorite')}
+          </Chip>
           <span class="rlc-vt-sep" />
           <OwnSelect value={f.own} rows={facet(champions, tests, 'own')} owned={(x) => !!x.ownership?.owned} onChange={(own) => set({ own })} />
           <Select label={t('colClass')} value={f.role} options={[['', t('colAllClasses')], ...counted(CLASSES, tally(facet(champions, tests, 'role'), (x) => x.roles), (r) => t(`role_${r}` as TextKey), f.role)]} onChange={(role) => set({ role })} />

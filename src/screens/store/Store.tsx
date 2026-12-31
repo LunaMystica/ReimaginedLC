@@ -82,7 +82,7 @@ const CATALOG: Record<'champions' | 'skins' | 'accessories' | 'loot' | 'essence'
   accessories: { pool: ['icon', 'ward', 'emote'], types: ['icon', 'ward', 'emote'], start: [], rarity: false, champ: false },
   loot: { pool: ['loot'], types: [], start: [], rarity: false, champ: false },
   // Tudo que tem preço em Essência Azul (inclui o que o Empório põe no catálogo); campeões começam desligados.
-  essence: { pool: ['champion', 'skin', 'chroma', 'icon', 'ward', 'emote'], types: ['champion', 'skin', 'chroma', 'icon', 'ward', 'emote'], start: ['skin', 'chroma', 'icon', 'ward', 'emote'], rarity: false, champ: false, be: true },
+  essence: { pool: ['champion', 'skin', 'chroma', 'icon', 'ward', 'emote'], types: ['champion', 'skin', 'chroma', 'icon', 'ward', 'emote'], start: ['skin', 'chroma', 'icon', 'ward', 'emote'], rarity: false, champ: true, be: true },
 };
 
 /** Ícones do próprio client, os mesmos da carteira. */

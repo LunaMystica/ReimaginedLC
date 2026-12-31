@@ -2,6 +2,7 @@ import { createPortal, type ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n';
 import type { Champion } from '../../data/gamedata';
+import { prefs, toggleFavChamp } from '../../shell/prefs';
 import { RoleIcon } from '../../ui/RoleIcon';
 import { positionKey } from '../lobby/format';
 import { BRAVERY_ICON } from './Teams';
@@ -72,6 +73,7 @@ export function ChampionGrid({ ids, champions, selected, onPick, lanes, favorite
   const q = query.trim().toLowerCase();
   const byLane = lane !== null && lane !== 'ALL' ? lane : null;
   const isFav = (id: number) => byLane !== null && (favorites.get(id) ?? []).includes(byLane.toLowerCase());
+  const isStar = (id: number) => prefs.value.favChamps.includes(id);
   const isFan = (id: number) => lane !== 'ALL' && !!crowd?.has(id) && !blocked?.has(id);
   const list = ids
     .filter((id) => id > 0)
@@ -79,7 +81,7 @@ export function ChampionGrid({ ids, champions, selected, onPick, lanes, favorite
     // Campeão sem rota recomendada (dados ausentes, campeão novo) continua visível em qualquer rota.
     .filter((c) => (!q || c.name.toLowerCase().includes(q)) && (!byLane || !lanes[String(c.id)]?.recommendedPositions?.length || lanes[String(c.id)]!.recommendedPositions!.includes(byLane)))
     // Como no client: favoritos da torcida (bigorna) primeiro na Arena; favoritos da rota primeiro no filtro de rota.
-    .sort((a, b) => Number(isFan(b.id)) - Number(isFan(a.id)) || Number(isFav(b.id)) - Number(isFav(a.id)) || a.name.localeCompare(b.name));
+    .sort((a, b) => Number(isFan(b.id)) - Number(isFan(a.id)) || Number(isFav(b.id)) - Number(isFav(a.id)) || Number(isStar(b.id)) - Number(isStar(a.id)) || a.name.localeCompare(b.name));
   return (
     <div class="rlc-cs-grid-wrap">
       <div class="rlc-cs-filters">
@@ -132,6 +134,9 @@ export function ChampionGrid({ ids, champions, selected, onPick, lanes, favorite
                 ★
               </span>
             ) : null}
+            <button type="button" class="rlc-cs-gfav" aria-label={`${t(isStar(c.id) ? 'favRemove' : 'favAdd')}: ${c.name}`} title={t(isStar(c.id) ? 'favRemove' : 'favAdd')} aria-pressed={isStar(c.id)} onClick={() => toggleFavChamp(c.id)}>
+              ♥
+            </button>
             {want ? <span class="rlc-cs-want" aria-hidden="true" /> : null}
           </div>
           );

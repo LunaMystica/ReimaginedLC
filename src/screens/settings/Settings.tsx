@@ -460,6 +460,15 @@ function Appearance({ lcu, themes, onEdit }: { lcu: Lcu; themes: ThemeEngine; on
       <AccentSection />
       <NavSection />
       <section class="rlc-st-card">
+        <Row name={t('stLobbyStyle')} desc={t('stLobbyStyleDesc')}>
+          <select class="rlc-vt-select" aria-label={t('stLobbyStyle')} value={prefs.value.lobbyStyle} onChange={(e) => setPrefs({ lobbyStyle: e.currentTarget.value as 'classic' | 'cards' | 'mixed' })}>
+            <option value="mixed">{t('stLobbyMixed')}</option>
+            <option value="cards">{t('stLobbyCards')}</option>
+            <option value="classic">{t('stLobbyClassic')}</option>
+          </select>
+        </Row>
+      </section>
+      <section class="rlc-st-card">
         <Row name={t('homeBareSetting')} desc={t('homeBareDesc')}>
           <Switch label={t('homeBareSetting')} checked={prefs.value.homeBare} onChange={(homeBare) => setPrefs({ homeBare })} />
         </Row>

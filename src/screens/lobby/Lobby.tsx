@@ -240,6 +240,7 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
     // Entrada: colunas sobem uma a uma saindo do desfoque, a barra por último (só ao montar a tela).
     <section
       class="rlc-lobby"
+      data-style={prefs.value.lobbyStyle}
       data-custom={config.isCustom ? 'true' : undefined}
       data-enter={prefs.value.lobbyAnim && prefs.value.motion !== 'off' ? 'true' : undefined}
       data-drop={dropping ? 'true' : undefined}
@@ -259,18 +260,20 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
         if (!data.members.some((m) => m.summonerId === id)) void request('POST', '/lol-lobby/v2/lobby/invitations', [{ toSummonerId: id }]).catch(() => {});
       }}
     >
-      <header class="rlc-lobby-head">
-        <ModeEmblem id={lobbyEmblem(lcu)} />
-        <div>
-          <h2>{config.isCustom ? config.customLobbyName : queueName}</h2>
-          <small>{`${data.members.length}/${config.maxLobbySize} · ${t(data.partyType === 'open' ? 'openLobby' : 'closedLobby')}`}</small>
-        </div>
-        {leader && !config.isCustom ? (
-          <button type="button" class="rlc-button" onClick={onModes}>
-            {t('changeMode')}
-          </button>
-        ) : null}
-      </header>
+      {prefs.value.lobbyStyle === 'classic' ? null : (
+        <header class="rlc-lobby-head">
+          <ModeEmblem id={lobbyEmblem(lcu)} />
+          <div>
+            <h2>{config.isCustom ? config.customLobbyName : queueName}</h2>
+            <small>{`${data.members.length}/${config.maxLobbySize} · ${t(data.partyType === 'open' ? 'openLobby' : 'closedLobby')}`}</small>
+          </div>
+          {leader && !config.isCustom ? (
+            <button type="button" class="rlc-button" onClick={onModes}>
+              {t('changeMode')}
+            </button>
+          ) : null}
+        </header>
+      )}
       {stage}
       {bar}
       {panel === 'invite' ? <InviteFriends friends={lcu.friends.value.data ?? []} exclude={new Set(data.members.map((m) => m.puuid))} onClose={() => setPanel(null)} /> : null}

@@ -55,6 +55,8 @@ export interface Prefs {
   accent: string;
   /** Abrir a partida ao vivo sozinha quando o jogo começa. */
   autoLive: boolean;
+  /** Visual do lobby: o anterior, cartas, ou a mistura dos dois. */
+  lobbyStyle: 'classic' | 'cards' | 'mixed';
   /** Itens do trilho escondidos pelo usuário. */
   hiddenTabs: string[];
   /** Campeões favoritos, realçados no banco do ARAM. */
@@ -100,6 +102,7 @@ export const DEFAULT_PREFS: Prefs = {
   sidebarGlass: false,
   accent: '',
   autoLive: true,
+  lobbyStyle: 'mixed',
   hiddenTabs: [],
   favChamps: [],
   riftMap: true,
@@ -143,6 +146,7 @@ export function sanitizePrefs(v: unknown): Prefs {
     homeBare: bool(o.homeBare, DEFAULT_PREFS.homeBare),
     accent: typeof o.accent === 'string' && /^#[0-9a-f]{6}$/i.test(o.accent) ? o.accent.toLowerCase() : '',
     autoLive: bool(o.autoLive, DEFAULT_PREFS.autoLive),
+    lobbyStyle: o.lobbyStyle === 'classic' || o.lobbyStyle === 'cards' ? o.lobbyStyle : 'mixed',
     hiddenTabs: Array.isArray(o.hiddenTabs) ? o.hiddenTabs.filter((x): x is string => typeof x === 'string') : [],
     favChamps: Array.isArray(o.favChamps) ? o.favChamps.filter((x): x is number => typeof x === 'number') : [],
     sidebarGlass: bool(o.sidebarGlass, DEFAULT_PREFS.sidebarGlass),
@@ -167,3 +171,6 @@ export function effectiveLocale(pref: Prefs['locale'], client: string | undefine
   if (pref === 'en') return 'en_US';
   return client ?? null;
 }
+
+export const toggleFavChamp = (id: number) =>
+  setPrefs({ favChamps: prefs.value.favChamps.includes(id) ? prefs.value.favChamps.filter((x) => x !== id) : [...prefs.value.favChamps, id] });
