@@ -1325,5 +1325,21 @@
   "lvAll": "Todos no op.gg",
   "lvSearch": "Nome#TAG",
   "lvCopied": "Link copiado também",
-  "lvOpen": "Buscar no op.gg"
+  "lvOpen": "Buscar no op.gg",
+  "navHistory": "Histórico",
+  "navSona": "Sona",
+  "lbBack": "Voltar ao lobby",
+  "favAdd": "Clique direito para favoritar",
+  "favRemove": "Clique direito para desfavoritar",
+  "stAutoLive": "Abrir a partida ao vivo sozinha",
+  "stAutoLiveDesc": "Mostra os jogadores assim que a partida começa.",
+  "stShowTab": "Mostrar aba",
+  "storeOnlyBe": "Só Essência Azul",
+  "storeEmporium": "Página da loja da Riot",
+  "storeEmporiumHint": "Extras do Empório, como estandartes e títulos, só estão na loja da Riot.",
+  "lvInMode": "{n} neste modo",
+  "lvWin": "Vitória",
+  "lvLoss": "Derrota",
+  "lvPlayers": "Jogadores",
+  "lvNoHistory": "Nenhuma partida recente."
 }

@@ -230,9 +230,11 @@ export interface Filters {
   /** Desligado (padrão): a loja esconde o que a pessoa já possui. */
   showOwned: boolean;
   champOwned: boolean;
+  /** Só o que se compra com Essência Azul; a ordem por preço passa a usar ela. */
+  beOnly: boolean;
   sort: Sort;
 }
-export const NO_FILTERS: Filters = { q: '', kinds: [], rarities: [], band: null, sale: false, showOwned: false, champOwned: false, sort: 'recent' };
+export const NO_FILTERS: Filters = { q: '', kinds: [], rarities: [], band: null, sale: false, showOwned: false, champOwned: false, beOnly: false, sort: 'recent' };
 
 export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -245,15 +247,17 @@ export function applyFilters(items: StoreItem[], f: Filters, ownedChampions: Set
       (!f.rarities.length || (i.rarity !== null && f.rarities.includes(i.rarity))) &&
       (!band || (i.rp !== null && i.rp >= band[0] && i.rp <= band[1])) &&
       (!f.sale || i.rpFull !== null) &&
+      (!f.beOnly || i.be !== null) &&
       (f.showOwned || !i.owned) &&
       (!f.champOwned || ownedChampions.has(i.championId)) &&
       (!q || fold(i.name).includes(q) || fold(championName.get(i.championId) ?? '').includes(q)),
   );
-  const price = (i: StoreItem) => i.rp ?? Infinity;
+  const cur = (i: StoreItem) => (f.beOnly ? i.be : i.rp);
+  const price = (i: StoreItem) => cur(i) ?? Infinity;
   const by: Record<Sort, (a: StoreItem, b: StoreItem) => number> = {
     recent: (a, b) => b.release - a.release || a.name.localeCompare(b.name),
     priceAsc: (a, b) => price(a) - price(b) || a.name.localeCompare(b.name),
-    priceDesc: (a, b) => (b.rp ?? -1) - (a.rp ?? -1) || a.name.localeCompare(b.name),
+    priceDesc: (a, b) => (cur(b) ?? -1) - (cur(a) ?? -1) || a.name.localeCompare(b.name),
     name: (a, b) => a.name.localeCompare(b.name),
   };
   return list.sort(by[f.sort]);

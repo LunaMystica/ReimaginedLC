@@ -1,3 +1,4 @@
+import { prefs, setPrefs } from '../../shell/prefs';
 import { t, type TextKey } from '../../i18n';
 import type { Champion } from '../../data/gamedata';
 import { request } from '../../lcu/request';
@@ -160,6 +161,7 @@ export function Bench({ session, champions, subset, pickable, readOnly = false }
         const name = champ?.name ?? String(championId);
         const wait = cards && phase === 'BAN_PICK' && !subset.includes(championId);
         const locked = !canPlay(championId);
+        const fav = prefs.value.favChamps.includes(championId);
         const label = locked ? `${name} · ${t('csBenchLocked')}` : wait ? `${name} · ${t('csBenchWait')}` : name;
         return (
           <button
@@ -170,7 +172,12 @@ export function Bench({ session, champions, subset, pickable, readOnly = false }
             data-locked={locked || wait ? 'true' : undefined}
             data-cooldown={!locked && !wait && (cooldown || fresh.has(championId)) ? 'true' : undefined}
             aria-label={label}
-            title={label}
+            title={`${label}\n${t(fav ? 'favRemove' : 'favAdd')}`}
+            data-fav={fav ? 'true' : undefined}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              setPrefs({ favChamps: fav ? prefs.value.favChamps.filter((x) => x !== championId) : [...prefs.value.favChamps, championId] });
+            }}
             disabled={readOnly || swap.pending || cooldown || fresh.has(championId) || wait || locked}
             onClick={() => swap.run(championId)}
           >

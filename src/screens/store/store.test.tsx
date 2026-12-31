@@ -3,7 +3,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { setLocale } from '../../i18n';
 import { fakeLcu, ready } from '../../test/fixtures';
-import { applyFilters, buildCatalog, discount, NO_FILTERS, type CatalogItem } from './data';
+import { applyFilters, buildCatalog, discount, NO_FILTERS, type CatalogItem, type StoreItem } from './data';
 import { liftModal, openRiotPurchase, openRiotRpPurchase, setPawApi, setSharedComponentsApi } from './purchase';
 import { Store, STORE_REFRESH_MS } from './Store';
 
@@ -104,7 +104,7 @@ test('catálogo: junta promoção, raridade e arte; croma e item sem preço', ()
 
 test('abas, carteira e Sua Loja só quando ligada', async () => {
   await mount();
-  expect(tabs()).toEqual(['Destaques', 'Campeões', 'Skins', 'Acessórios', 'Espólios', 'Sua Loja']);
+  expect(tabs()).toEqual(['Destaques', 'Campeões', 'Skins', 'Acessórios', 'Espólios', 'Essência Azul', 'Sua Loja']);
   render(null, root);
   routes['/lol-yourshop/v1/status'] = { hubEnabled: false };
   await mount();
@@ -421,4 +421,10 @@ test('janela de compra: o modal sobe; o gerenciador de camadas da Riot fica com 
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('filtro de Essência Azul: só o que tem preço nela, ordenado por ela', () => {
+  const item = (key: string, be: number | null, rp: number) => ({ key, name: key, kind: 'skin', championId: 0, rarity: null, owned: false, rp, be, rpFull: null, release: 0 }) as StoreItem;
+  const list = applyFilters([item('a', 5000, 1), item('b', null, 2), item('c', 100, 3)], { ...NO_FILTERS, beOnly: true, sort: 'priceAsc' }, new Set(), new Map());
+  expect(list.map((i) => i.key)).toEqual(['c', 'a']);
 });

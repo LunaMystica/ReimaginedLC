@@ -53,6 +53,12 @@ export interface Prefs {
   sidebarGlass: boolean;
   /** Cor de destaque (#rrggbb); vazio é o dourado. */
   accent: string;
+  /** Abrir a partida ao vivo sozinha quando o jogo começa. */
+  autoLive: boolean;
+  /** Itens do trilho escondidos pelo usuário. */
+  hiddenTabs: string[];
+  /** Campeões favoritos, realçados no banco do ARAM. */
+  favChamps: number[];
   /** Mapa 3D animado do Summoner's Rift na seleção de campeões; desligado, a arte do client (o mapa de antes). */
   riftMap: boolean;
   /** Plugin de papéis de parede (Wallpaper Engine e pasta do usuário, pelo auxiliar de fundos). Desligado, nada consulta o auxiliar. */
@@ -93,6 +99,9 @@ export const DEFAULT_PREFS: Prefs = {
   homeBare: false,
   sidebarGlass: false,
   accent: '',
+  autoLive: true,
+  hiddenTabs: [],
+  favChamps: [],
   riftMap: true,
   wallpapers: false,
   fullscreen: false,
@@ -133,6 +142,9 @@ export function sanitizePrefs(v: unknown): Prefs {
     nameReveal: bool(o.nameReveal, DEFAULT_PREFS.nameReveal),
     homeBare: bool(o.homeBare, DEFAULT_PREFS.homeBare),
     accent: typeof o.accent === 'string' && /^#[0-9a-f]{6}$/i.test(o.accent) ? o.accent.toLowerCase() : '',
+    autoLive: bool(o.autoLive, DEFAULT_PREFS.autoLive),
+    hiddenTabs: Array.isArray(o.hiddenTabs) ? o.hiddenTabs.filter((x): x is string => typeof x === 'string') : [],
+    favChamps: Array.isArray(o.favChamps) ? o.favChamps.filter((x): x is number => typeof x === 'number') : [],
     sidebarGlass: bool(o.sidebarGlass, DEFAULT_PREFS.sidebarGlass),
     riftMap: bool(o.riftMap, DEFAULT_PREFS.riftMap),
     wallpapers: bool(o.wallpapers, DEFAULT_PREFS.wallpapers),

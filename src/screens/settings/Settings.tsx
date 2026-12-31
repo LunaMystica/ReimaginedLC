@@ -458,6 +458,7 @@ function Appearance({ lcu, themes, onEdit }: { lcu: Lcu; themes: ThemeEngine; on
         </section>
       ))}
       <AccentSection />
+      <NavSection />
       <section class="rlc-st-card">
         <Row name={t('homeBareSetting')} desc={t('homeBareDesc')}>
           <Switch label={t('homeBareSetting')} checked={prefs.value.homeBare} onChange={(homeBare) => setPrefs({ homeBare })} />
@@ -503,6 +504,25 @@ function AccentSection() {
           <input class="rlc-input rlc-accent-hex" aria-label={t('accCustom')} placeholder="#rrggbb" maxLength={7} value={hex} onInput={(e) => { const v = e.currentTarget.value.trim(); setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) setPrefs({ accent: v.toLowerCase() }); }} />
         </div>
       </Row>
+    </section>
+  );
+}
+
+const HIDEABLE: Array<[string, TextKey]> = [['collection', 'navCollection'], ['loot', 'colLoot'], ['events', 'navEvents'], ['store', 'navStore'], ['live', 'navHistory'], ['sona', 'navSona']];
+
+/** Que itens aparecem na barra e a partida ao vivo automática. */
+function NavSection() {
+  const { hiddenTabs, autoLive } = prefs.value;
+  return (
+    <section class="rlc-st-card">
+      <Row name={t('stAutoLive')} desc={t('stAutoLiveDesc')}>
+        <Switch label={t('stAutoLive')} checked={autoLive} onChange={(v) => setPrefs({ autoLive: v })} />
+      </Row>
+      {HIDEABLE.map(([id, name]) => (
+        <Row key={id} name={`${t('stShowTab')}: ${t(name)}`}>
+          <Switch label={`${t('stShowTab')}: ${t(name)}`} checked={!hiddenTabs.includes(id)} onChange={(show) => setPrefs({ hiddenTabs: show ? hiddenTabs.filter((x) => x !== id) : [...hiddenTabs, id] })} />
+        </Row>
+      ))}
     </section>
   );
 }

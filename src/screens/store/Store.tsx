@@ -37,13 +37,14 @@ import { useAction } from '../../ui/useAction';
 import { openRiotPurchase, openRiotRpPurchase, type PurchaseItem } from './purchase';
 import { RiotStorePage } from './RiotStore';
 
-type Tab = 'featured' | 'champions' | 'skins' | 'accessories' | 'loot' | 'yourshop';
+type Tab = 'featured' | 'champions' | 'skins' | 'accessories' | 'loot' | 'essence' | 'yourshop';
 const TABS: Array<[Tab, TextKey]> = [
   ['featured', 'storeFeatured'],
   ['champions', 'storeChampions'],
   ['skins', 'storeSkins'],
   ['accessories', 'storeAccessories'],
   ['loot', 'storeLoot'],
+  ['essence', 'blueEssence'],
   ['yourshop', 'storeYourShop'],
 ];
 
@@ -74,12 +75,14 @@ const SORT_LABEL: Array<[Sort, TextKey]> = [
 ];
 
 /** O que cada aba de catálogo mostra e quais filtros fazem sentido nela. */
-const CATALOG: Record<'champions' | 'skins' | 'accessories' | 'loot', { pool: Kind[]; types: Kind[]; start: Kind[]; rarity: boolean; champ: boolean }> = {
+const CATALOG: Record<'champions' | 'skins' | 'accessories' | 'loot' | 'essence', { pool: Kind[]; types: Kind[]; start: Kind[]; rarity: boolean; champ: boolean; be?: boolean }> = {
   champions: { pool: ['champion'], types: [], start: [], rarity: false, champ: false },
   // Cromas são milhares: começam desligadas.
   skins: { pool: ['skin', 'chroma', 'bundle'], types: ['skin', 'chroma', 'bundle'], start: ['skin'], rarity: true, champ: true },
   accessories: { pool: ['icon', 'ward', 'emote'], types: ['icon', 'ward', 'emote'], start: [], rarity: false, champ: false },
   loot: { pool: ['loot'], types: [], start: [], rarity: false, champ: false },
+  // Tudo que tem preço em Essência Azul (inclui o que o Empório põe no catálogo); campeões começam desligados.
+  essence: { pool: ['champion', 'skin', 'chroma', 'icon', 'ward', 'emote'], types: ['champion', 'skin', 'chroma', 'icon', 'ward', 'emote'], start: ['skin', 'chroma', 'icon', 'ward', 'emote'], rarity: false, champ: false, be: true },
 };
 
 /** Ícones do próprio client, os mesmos da carteira. */
@@ -217,7 +220,17 @@ export function Store({ lcu, purchase = openRiotPurchase, buyRp = openRiotRpPurc
       ) : tab === 'yourshop' ? (
         <YourShop offers={data.yourShop ?? []} onOpen={setOpen} onRevealed={reload} onRiot={() => setRiot(true)} />
       ) : (
-        <Catalog key={tab} items={data.items} config={CATALOG[tab]} ownedChampions={ownedChampions} championName={championName} onOpen={setOpen} />
+        <>
+          {tab === 'essence' ? (
+            <div class="rlc-sto-emporium">
+              <span class="rlc-muted">{t('storeEmporiumHint')}</span>
+              <button type="button" class="rlc-button" onClick={() => setRiot(true)}>
+                {t('storeEmporium')}
+              </button>
+            </div>
+          ) : null}
+          <Catalog key={tab} items={data.items} config={CATALOG[tab]} ownedChampions={ownedChampions} championName={championName} onOpen={setOpen} />
+        </>
       )}
       {open && !preview ? <Drawer item={open} championName={championName.get(open.championId)} onClose={() => setOpen(null)} onBuy={() => buy(open)} onGift={() => setRiot(true)} onPreview={() => setPreview(open)} /> : null}
       {preview ? (
@@ -333,7 +346,7 @@ function Shelf({ title, items, championName, onOpen, class: cls }: { title: stri
 // --- Catálogo com filtros ---------------------------------------------------------------------------
 
 function Catalog({ items, config, ownedChampions, championName, onOpen }: { items: StoreItem[]; config: (typeof CATALOG)[keyof typeof CATALOG]; ownedChampions: Set<number>; championName: Map<number, string>; onOpen: (i: StoreItem) => void }) {
-  const [f, setF] = useState<Filters>({ ...NO_FILTERS, kinds: config.start });
+  const [f, setF] = useState<Filters>({ ...NO_FILTERS, kinds: config.start, beOnly: config.be === true });
   const [limit, setLimit] = useState(PAGE);
   const set = (patch: Partial<Filters>) => {
     setF({ ...f, ...patch });
@@ -364,11 +377,16 @@ function Catalog({ items, config, ownedChampions, championName, onOpen }: { item
             ))}
           </>
         ) : null}
-        <div class="rlc-sto-sec">{t('storePrice')}</div>
-        {BANDS.map((_, i) => (
-          <Check key={i} on={f.band === i} onClick={() => set({ band: f.band === i ? null : i })} label={t(BAND_LABEL[i]!)} />
-        ))}
+        {f.beOnly ? null : (
+          <>
+            <div class="rlc-sto-sec">{t('storePrice')}</div>
+            {BANDS.map((_, i) => (
+              <Check key={i} on={f.band === i} onClick={() => set({ band: f.band === i ? null : i })} label={t(BAND_LABEL[i]!)} />
+            ))}
+          </>
+        )}
         <div class="rlc-sto-sec">{t('storeShow')}</div>
+        {config.be ? null : <Check on={f.beOnly} onClick={() => set({ beOnly: !f.beOnly, band: null })} label={t('storeOnlyBe')} />}
         <Check on={f.sale} onClick={() => set({ sale: !f.sale })} label={t('storeOnlySale')} />
         <Check on={f.showOwned} onClick={() => set({ showOwned: !f.showOwned })} label={t('storeShowOwned')} />
         {config.champ ? <Check on={f.champOwned} onClick={() => set({ champOwned: !f.champOwned })} label={t('storeChampOwned')} /> : null}

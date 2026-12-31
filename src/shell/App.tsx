@@ -47,7 +47,9 @@ import { WindowBar } from './WindowBar';
 import { bootStatus, hideBoot } from './boot';
 import { exposeShell } from './devhook';
 import { LiveGame, usePrefetchLive } from '../screens/live/LiveGame';
-import { hasSona, openSona } from './sona';
+import { hasSona } from './sona';
+import { SonaView } from './SonaView';
+import { LobbyPill } from './LobbyPill';
 
 /** Item do trilho para as telas do fluxo da partida. */
 // Telas fora da abertura: chunks sob demanda, resolvidos relativos ao index.js (import.meta.url).
@@ -87,9 +89,9 @@ interface Screens {
 }
 
 /** Telas livres do trilho, abertas fora do fluxo de partida. */
-export type View = 'profile' | 'collection' | 'loot' | 'events' | 'clash' | 'store' | 'live' | 'settings';
+export type View = 'profile' | 'collection' | 'loot' | 'events' | 'clash' | 'store' | 'live' | 'sona' | 'settings';
 type Views = Partial<Record<View, (props: { lcu: Lcu }) => JSX.Element>>;
-const VIEW_LABEL: Record<View, TextKey> = { profile: 'navProfile', collection: 'navCollection', loot: 'colLoot', events: 'navEvents', clash: 'navClash', store: 'navStore', live: 'navLive', settings: 'navSettings' };
+const VIEW_LABEL: Record<View, TextKey> = { profile: 'navProfile', collection: 'navCollection', loot: 'colLoot', events: 'navEvents', clash: 'navClash', store: 'navStore', live: 'navHistory', sona: 'navSona', settings: 'navSettings' };
 
 interface Props {
   root: HTMLElement;
@@ -143,15 +145,16 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
   // Telas livres fora do fluxo de partida (e no fim de jogo: o Início volta ao placar); na seleção e em jogo, a fase manda.
   const free = screen === 'home' || screen === 'lobby' || screen === 'postgame';
   useEffect(() => {
-    if (!free) setView((v) => (v === 'live' && screen === 'ingame' ? v : null));
+    if (!free) setView((v) => ((v === 'live' || v === 'sona') && screen === 'ingame' ? v : null));
   }, [free, screen]);
   usePrefetchLive(lcu);
   // Acabou a partida: a tela ao vivo sai da frente do placar.
   useEffect(() => {
     if (screen !== 'ingame') setView((v) => (v === 'live' ? null : v));
+    else if (prefs.value.autoLive) setView('live');
   }, [screen]);
-  // A partida ao vivo também abre durante o jogo.
-  const shownView = free || (view === 'live' && screen === 'ingame') ? view : null;
+  // A partida ao vivo e o Sona também abrem durante o jogo.
+  const shownView = free || ((view === 'live' || view === 'sona') && screen === 'ingame') ? view : null;
   // Perfil pedido de fora (placar, histórico): abre como o "Ver perfil" do amigo.
   const asked = profileRequest.value;
   useEffect(() => {
@@ -197,6 +200,10 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
   // Fecha ao trocar de tela (convite aceito leva da tela inicial ao lobby) ou quando a camada some.
   useEffect(() => setPanel(null), [screen, visible]);
   const readyVisible = visible && showReadyCheck(lcu.readyCheck.value);
+  // O modal do Sona fica acima da nossa camada: o aceite não pode sumir atrás dele.
+  useEffect(() => {
+    if (readyVisible) setView((v) => (v === 'sona' ? null : v));
+  }, [readyVisible]);
   // Fila do lobby (ou da partida) para o emblema e o nome no aceite.
   const queueId = lcu.lobby.value.data?.gameConfig.queueId ?? lcu.gameflowSession.value.data?.gameData?.queue?.id;
   const currentQueue = (lcu.queues.value.data ?? []).find((q) => q.id === queueId) ?? null;
@@ -347,8 +354,9 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
             ...(lcu.lobby.value.data ? [{ id: 'lobby', label: t('lobby'), active: page === 'lobby' && !shownView, onSelect: () => (setView(null), setAtHome(false)) }] : []),
             ...(RAIL[screen] ? [{ id: screen, label: t(RAIL[screen]!), active: page === screen && !shownView, onSelect: () => (setView(null), setAtHome(false)) }] : []),
             ...(screen === 'ingame' ? [{ id: 'live', label: t('navLive'), active: shownView === 'live', onSelect: () => setView('live') }] : []),
+            ...(screen === 'ingame' && hasSona() ? [{ id: 'sona', label: t('navSona'), active: shownView === 'sona', onSelect: () => setView('sona') }] : []),
             ...(free
-              ? (Object.keys(VIEW_LABEL) as View[]).map((v) => ({
+              ? (Object.keys(VIEW_LABEL) as View[]).filter((v) => (v !== 'sona' || hasSona()) && !prefs.value.hiddenTabs.includes(v)).map((v) => ({
                   id: v,
                   label: t(VIEW_LABEL[v]),
                   active: shownView === v,
@@ -361,7 +369,7 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
                   },
                 }))
               : []),
-          ]).map((i) => ({ ...i, active: i.active && (panel !== 'modes' || i.id === 'play') })).flatMap((i) => (i.id === 'settings' && hasSona() ? [{ id: 'sona', label: 'Sona', onSelect: openSona }, i] : [i]))}
+          ]).map((i) => ({ ...i, active: i.active && (panel !== 'modes' || i.id === 'play') }))}
         />
         <main class="rlc-screen">
           <ScreenBoundary key={shownView ?? page ?? screen} escalate={screen === 'champselect' && !shownView ? onError : undefined}>
@@ -382,6 +390,8 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
                   ? <Store lcu={lcu} />
                 : shownView === 'live'
                   ? <LiveGame lcu={lcu} />
+                : shownView === 'sona'
+                  ? <SonaView onClose={() => setView(null)} />
                 : shownView === 'settings'
                   ? <Settings key={settingsArea ?? 'start'} lcu={lcu} themes={themes} initialArea={settingsArea} />
                 : <section class="rlc-unknown"><h2>{t(VIEW_LABEL[shownView])}</h2></section>
@@ -444,6 +454,7 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
             }}
           />
         ) : null}
+        {free && !(page === 'lobby' && !shownView) && shownView !== 'settings' && shownView !== 'sona' && panel === null ? <LobbyPill lcu={lcu} onOpen={() => (setView(null), setAtHome(false))} /> : null}
         <QueuePill lcu={lcu} onLobby={page === 'lobby' && !shownView} onOpen={() => (setPanel(null), setView(null), setAtHome(false))} />
         <Rewards lcu={lcu} />
         <InvitationCards invitations={lcu.invitations.value.data ?? []} queues={lcu.queues.value.data ?? []} name={lcu.name} />

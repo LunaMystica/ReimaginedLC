@@ -1325,5 +1325,21 @@
   "lvAll": "All on op.gg",
   "lvSearch": "Name#TAG",
   "lvCopied": "Link copied too",
-  "lvOpen": "Search op.gg"
+  "lvOpen": "Search op.gg",
+  "navHistory": "Match History",
+  "navSona": "Sona",
+  "lbBack": "Back to lobby",
+  "favAdd": "Right-click to favourite",
+  "favRemove": "Right-click to remove favourite",
+  "stAutoLive": "Open Live Game automatically",
+  "stAutoLiveDesc": "Shows the player list as soon as a match starts.",
+  "stShowTab": "Show tab",
+  "storeOnlyBe": "Blue Essence only",
+  "storeEmporium": "Riot's store page",
+  "storeEmporiumHint": "Emporium extras such as banners and titles are only in Riot’s own store.",
+  "lvInMode": "{n} in this mode",
+  "lvWin": "Victory",
+  "lvLoss": "Defeat",
+  "lvPlayers": "Players",
+  "lvNoHistory": "No recent matches."
 }

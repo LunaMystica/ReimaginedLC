@@ -259,6 +259,18 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
         if (!data.members.some((m) => m.summonerId === id)) void request('POST', '/lol-lobby/v2/lobby/invitations', [{ toSummonerId: id }]).catch(() => {});
       }}
     >
+      <header class="rlc-lobby-head">
+        <ModeEmblem id={lobbyEmblem(lcu)} />
+        <div>
+          <h2>{config.isCustom ? config.customLobbyName : queueName}</h2>
+          <small>{`${data.members.length}/${config.maxLobbySize} · ${t(data.partyType === 'open' ? 'openLobby' : 'closedLobby')}`}</small>
+        </div>
+        {leader && !config.isCustom ? (
+          <button type="button" class="rlc-button" onClick={onModes}>
+            {t('changeMode')}
+          </button>
+        ) : null}
+      </header>
       {stage}
       {bar}
       {panel === 'invite' ? <InviteFriends friends={lcu.friends.value.data ?? []} exclude={new Set(data.members.map((m) => m.puuid))} onClose={() => setPanel(null)} /> : null}

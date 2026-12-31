@@ -42,6 +42,8 @@ beforeEach(() => {
   HTMLMediaElement.prototype.play = vi.fn().mockResolvedValue(undefined) as unknown as HTMLMediaElement['play'];
   HTMLMediaElement.prototype.pause = vi.fn() as unknown as HTMLMediaElement['pause'];
   syncLayer();
+  // A abertura automática da partida ao vivo tem teste próprio.
+  prefs.value = { ...DEFAULT_PREFS, autoLive: false };
   // Sem DataStore a camada abriria ligada (primeira vez); estes testes partem dela desligada.
   enabled.value = false;
   focused.value = true;
@@ -994,4 +996,13 @@ test('Mover para pasta: pasta existente move direto; nome novo cria a pasta e mo
   await flush();
   expect(fetchMock.mock.calls.some((c) => c[0] === '/lol-chat/v1/friend-groups' && c[1]?.method === 'POST' && JSON.parse(String(c[1].body)).name === 'Clash')).toBe(true);
   expect(puts()).toEqual([{ groupId: 1 }, { groupId: 7 }]);
+});
+
+test('com a opção ligada, a partida ao vivo abre sozinha quando o jogo começa', async () => {
+  prefs.value = { ...DEFAULT_PREFS, autoLive: true };
+  enabled.value = true;
+  mount();
+  phase.value = ready('InProgress');
+  await flush();
+  expect(root.querySelector('.rlc-live')).not.toBeNull();
 });
