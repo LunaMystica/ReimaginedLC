@@ -54,3 +54,24 @@ test('lápis abre o editor de runas; ao fechar, a vaga recebe a página que mudo
   root.remove();
   // Limite do teste acima das esperas de dentro (10 s + 5 s): a primeira carga do editor sob a suíte inteira passava dos 5 s padrão.
 }, 20000);
+
+test('a aba Skin mostra as skins possuídas no painel grande e grava a escolhida na vaga', async () => {
+  setLocale('pt_BR');
+  const puts: unknown[] = [];
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (url === '/lol-champions/v1/inventories/1/champions/103/skins')
+      return new Response(JSON.stringify([{ id: 103000, name: 'Padrão' }, { id: 103001, name: 'Outra', ownership: { owned: true } }, { id: 103002, name: 'Sem posse', ownership: { owned: false } }]));
+    if (init?.method === 'PUT') puts.push(JSON.parse(String(init.body)));
+    return new Response('null');
+  });
+  const slots: Slot[] = [{ championId: 103, skinId: 103000, positionPreference: 'MIDDLE', perks: '', spell1: 4, spell2: 14 }];
+  const root = document.body.appendChild(document.createElement('div'));
+  await act(async () => render(<QuickPlayEditor lcu={fakeLcu()} slots={slots} queueId={480} summonerId={1} initial={0} onClose={() => {}} />, root));
+  await act(async () => [...root.querySelectorAll<HTMLButtonElement>('.rlc-qp-view button')][1]!.click());
+  await vi.waitFor(() => expect(root.querySelectorAll('.rlc-qp-skins button')).toHaveLength(2));
+  await act(async () => root.querySelectorAll<HTMLButtonElement>('.rlc-qp-skins button')[1]!.click());
+  await vi.waitFor(() => expect(puts).toHaveLength(1));
+  expect((puts[0] as Slot[])[0]!.skinId).toBe(103001);
+  render(null, root);
+  root.remove();
+});

@@ -1377,5 +1377,10 @@
   "penBanned": "Conta com restrição",
   "penTime": "Restrição de tempo de jogo",
   "penLowPrio": "Fila de baixa prioridade",
-  "penMember": "alguém do grupo"
+  "penMember": "alguém do grupo",
+  "qpReady": "Pronto",
+  "qpNotReady": "Não estou pronto",
+  "qpEdit": "Campeão e skin",
+  "qpViewChampion": "Campeão",
+  "qpViewSkin": "Skin"
 }

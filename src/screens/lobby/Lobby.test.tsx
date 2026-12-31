@@ -438,3 +438,31 @@ test('fila de baixa prioridade mostra a espera', () => {
   mount(withSignals({ search: ready(search({ lowPriorityData: { penalizedSummonerIds: [], penaltyTime: 600, penaltyTimeRemaining: 120, bustedLeaverAccessToken: '', reason: '' } })) }));
   expect(root.querySelector('.rlc-bar-error')!.textContent).toBe('Fila de baixa prioridade 2:00');
 });
+
+test('Jogo Rápido: quem não é líder tem o Pronto (liga e desliga) e o botão de campeão e skin', async () => {
+  const slot = { championId: 103, skinId: 103000, positionPreference: 'MIDDLE', perks: '', spell1: 4, spell2: 14 };
+  const full = [slot, { ...slot, championId: 40, positionPreference: 'TOP' }];
+  for (const [isReady, label, body] of [[false, 'Pronto', '1'], [true, 'Não estou pronto', '0']] as const) {
+    fetchMock.mockClear();
+    const boss = leader({ summonerName: 'Zeca', playerSlots: full });
+    const mine = member({ summonerName: 'Fulano', ready: isReady, playerSlots: full });
+    const base = lobby([boss, mine], mine);
+    mount(withSignals({ lobby: ready({ ...base, gameConfig: { ...base.gameConfig, showQuickPlaySlotSelection: true } }) }));
+    await settle();
+    expect(btn('Campeão e skin')).toBeDefined();
+    const action = root.querySelector<HTMLButtonElement>('.rlc-bar-end button')!;
+    expect(action.textContent).toBe(label);
+    await act(async () => action.click());
+    const sent = call('/lol-lobby/v1/parties/ready')!;
+    expect([sent[1].method, sent[1].body]).toEqual(['PUT', body]);
+    render(null, root);
+  }
+});
+
+test('Jogo Rápido: sem campeão nas duas vagas o Pronto fica desligado', () => {
+  const boss = leader({ summonerName: 'Zeca' });
+  const mine = member({ summonerName: 'Fulano', ready: false, playerSlots: [] });
+  const base = lobby([boss, mine], mine);
+  mount(withSignals({ lobby: ready({ ...base, gameConfig: { ...base.gameConfig, showQuickPlaySlotSelection: true } }) }));
+  expect(root.querySelector<HTMLButtonElement>('.rlc-bar-end button')!.disabled).toBe(true);
+});

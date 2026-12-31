@@ -120,6 +120,12 @@ function useOwnedSkins(summonerId: number, championId: number): SkinEntry[] {
   return skins;
 }
 
+/** As vagas que contam têm campeão e rota (a secundária não conta no Preencher). */
+export function slotsFilled(slots: Slot[] | undefined): boolean {
+  const [a, b] = normalizeSlots(slots);
+  return (secondaryHidden(a.positionPreference) ? [a] : [a, b]).every((s) => s.championId > 0 && s.positionPreference !== 'UNSELECTED');
+}
+
 /** Restrição do Jogo Rápido que impede a fila, em texto; as rotas em falta entram na mensagem. Null sem restrição QP. */
 export function quickPlayProblem(restrictions: Array<{ restrictionCode: string }> | undefined, scarce: string[] | undefined): string | null {
   const r = restrictions?.find((x) => x.restrictionCode.startsWith('QP'));
@@ -185,6 +191,11 @@ export function SlotStrip({ slots, champions, onEdit }: { slots: Slot[] | undefi
           </span>
         );
       })}
+      {onEdit ? (
+        <button type="button" class="rlc-qp-edit" onClick={() => onEdit(0)}>
+          {t('qpEdit')}
+        </button>
+      ) : null}
     </span>
   );
 }
@@ -199,6 +210,8 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
   useEscape(() => !editing && onClose());
   const [tab, setTab] = useState<0 | 1>(initial);
   const [query, setQuery] = useState('');
+  // O painel grande mostra os campeões ou as skins do campeão da vaga.
+  const [view, setView] = useState<'champion' | 'skin'>('champion');
   const [champions, setChampions] = useState<Map<number, Champion>>(new Map());
   const [spells, setSpells] = useState<Spell[]>([]);
   const [playable, setPlayable] = useState<number[] | null>(null);
@@ -299,15 +312,6 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
             </div>
           ) : null}
         </div>
-        {skins.length > 1 ? (
-          <div class="rlc-qp-skins" role="radiogroup" aria-label={t('tabSkins')}>
-            {skins.map((s) => (
-              <button type="button" key={s.id} role="radio" aria-checked={(slot.skinId || slot.championId * 1000) === s.id} aria-label={s.name} title={s.name} disabled={busy} onClick={() => put.run(withSlot({ skinId: s.id }))}>
-                {s.tilePath ? <img src={s.tilePath} alt="" loading="lazy" /> : s.name}
-              </button>
-            ))}
-          </div>
-        ) : null}
         {slot.championId ? (
           <label class="rlc-qp-runes">
             <span>{t('runeOpen')}</span>
@@ -342,17 +346,35 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
       </aside>
       <div class="rlc-sheet-main">
         <div class="rlc-sheet-tools">
-          <input type="search" class="rlc-input" placeholder={t('searchChampion')} aria-label={t('searchChampion')} value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
-        </div>
-        <div class="rlc-sheet-body">
-          <div class="rlc-qp-grid">
-            {list.map((c) => (
-              <button type="button" key={c.id} class="rlc-qp-champ" aria-label={c.name} title={c.name} aria-pressed={slot.championId === c.id} disabled={busy} onClick={() => pickChampion.run(c.id)}>
-                <img src={c.icon} alt="" loading="lazy" />
-                <span>{c.name}</span>
+          <div class="rlc-qp-view" role="tablist">
+            {(['champion', 'skin'] as const).map((v) => (
+              <button type="button" key={v} role="tab" aria-selected={view === v} disabled={v === 'skin' && !slot.championId} onClick={() => setView(v)}>
+                {t(v === 'champion' ? 'qpViewChampion' : 'qpViewSkin')}
               </button>
             ))}
           </div>
+          {view === 'champion' ? <input type="search" class="rlc-input" placeholder={t('searchChampion')} aria-label={t('searchChampion')} value={query} onInput={(e) => setQuery(e.currentTarget.value)} /> : null}
+        </div>
+        <div class="rlc-sheet-body">
+          {view === 'skin' && slot.championId ? (
+            <div class="rlc-qp-skins" role="radiogroup" aria-label={t('tabSkins')}>
+              {skins.map((s) => (
+                <button type="button" key={s.id} role="radio" aria-checked={(slot.skinId || slot.championId * 1000) === s.id} disabled={busy} onClick={() => put.run(withSlot({ skinId: s.id }))}>
+                  {s.tilePath ? <img src={s.tilePath} alt="" loading="lazy" /> : null}
+                  <span>{s.name}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div class="rlc-qp-grid">
+              {list.map((c) => (
+                <button type="button" key={c.id} class="rlc-qp-champ" aria-label={c.name} title={c.name} aria-pressed={slot.championId === c.id} disabled={busy} onClick={() => pickChampion.run(c.id)}>
+                  <img src={c.icon} alt="" loading="lazy" />
+                  <span>{c.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       {editing ? <RuneEditor lcu={lcu} mode="full" initialPageId={currentPage?.id ?? null} onClose={() => void closeRunes()} /> : null}

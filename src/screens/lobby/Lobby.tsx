@@ -19,7 +19,7 @@ import { MemberMenu } from './MemberMenu';
 import { Penalties, penaltiesOf } from './Penalties';
 import { arenaTeams, Column, Invited, Stage, type Participant } from './Stage';
 import { arenaTeamSize } from '../champselect/logic';
-import { QuickPlayEditor, quickPlayProblem, SlotRunes, SlotStrip } from './QuickPlay';
+import { QuickPlayEditor, slotsFilled, quickPlayProblem, SlotRunes, SlotStrip } from './QuickPlay';
 import type { Champion } from '../../data/gamedata';
 import { roseFindMatchHover } from '../../plugins/rose';
 
@@ -233,7 +233,7 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
         leader={leader}
         partyType={data.partyType}
         // Jogo Rápido: a LCU deixa `canStartActivity` ligado mesmo com vaga inválida; a restrição QP é quem diz.
-        start={leader ? { label: t('findMatch'), path: '/lol-lobby/v2/lobby/matchmaking/search', enabled: data.canStartActivity && !(quickPlay && quickPlayProblem(data.restrictions, data.scarcePositions)) } : null}
+        start={leader ? { label: t('findMatch'), path: '/lol-lobby/v2/lobby/matchmaking/search', enabled: data.canStartActivity && !(quickPlay && quickPlayProblem(data.restrictions, data.scarcePositions)) } : quickPlay ? readyAction(local) : null}
       >
         {arena && (leader || local.allowedInviteOthers) ? (
           <button type="button" class="rlc-button" data-variant="pill" onClick={() => setPanel('invite')}>
@@ -302,6 +302,11 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
   );
 }
 
+/** Pronto do Jogo Rápido (quem não é líder; o líder fica pronto ao buscar). Só liga com as vagas preenchidas. */
+function readyAction(me: Participant) {
+  return { label: t(me.ready ? 'qpNotReady' : 'qpReady'), path: '/lol-lobby/v1/parties/ready', put: me.ready ? 0 : 1, enabled: me.ready || slotsFilled(me.playerSlots) };
+}
+
 /** Posições de um palco de `size` vagas, do meio para os lados: 5 → 2, 1, 3, 0, 4. */
 export function centreOut(size: number): number[] {
   const mid = Math.floor(size / 2);
@@ -325,15 +330,15 @@ interface BarProps {
   leader: boolean;
   /** Ausente na sala personalizada, que não tem lobby aberto ou fechado. */
   partyType?: string;
-  /** Ação principal do líder (Encontrar partida ou Iniciar); null para quem não é líder. */
-  start: { label: string; path: string; enabled: boolean } | null;
+  /** Ação principal: a do líder (Encontrar partida ou Iniciar) ou o Pronto de quem não é líder no Jogo Rápido. */
+  start: { label: string; path: string; enabled: boolean; put?: number } | null;
   children?: ComponentChildren;
 }
 
 /** Barra flutuante do Palco. Em busca, vira cronômetro com estimativa e Cancelar. */
 export function LobbyBar({ lcu, title, subtitle, onTitle, leader, partyType, start, children }: BarProps) {
   const leave = useAction(() => request('DELETE', '/lol-lobby/v2/lobby'));
-  const begin = useAction((path: string) => request('POST', path));
+  const begin = useAction((path: string, put?: number) => (put === undefined ? request('POST', path) : request('PUT', path, put)));
   const cancel = useAction(() => request('DELETE', '/lol-lobby/v2/lobby/matchmaking/search'));
   const party = useAction((type: string) => request('PUT', '/lol-lobby/v2/lobby/partyType', type));
   const search = lcu.search.value.data;
@@ -411,7 +416,7 @@ export function LobbyBar({ lcu, title, subtitle, onTitle, leader, partyType, sta
               ) : null}
             </>
           ) : start ? (
-            <button type="button" class="rlc-button" data-variant="primary" disabled={!start.enabled || begin.pending} onMouseEnter={roseFindMatchHover} onClick={() => begin.run(start.path)}>
+            <button type="button" class="rlc-button" data-variant="primary" disabled={!start.enabled || begin.pending} onMouseEnter={roseFindMatchHover} onClick={() => begin.run(start.path, start.put)}>
               {start.label}
             </button>
           ) : null}

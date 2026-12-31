@@ -1377,5 +1377,10 @@
   "penBanned": "Account restricted",
   "penTime": "Play time restriction",
   "penLowPrio": "Low priority queue",
-  "penMember": "party member"
+  "penMember": "party member",
+  "qpReady": "Ready",
+  "qpNotReady": "Not ready",
+  "qpEdit": "Champion & skin",
+  "qpViewChampion": "Champion",
+  "qpViewSkin": "Skin"
 }
