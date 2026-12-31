@@ -26,7 +26,10 @@ function openLink(url: string): void {
 }
 
 /** Uma partida recente do jogador, só o que a tela usa. */
-interface Past {
+export interface Past {
+  gameId: number;
+  teamId: number;
+  at: number;
   queueId: number;
   championId: number;
   win: boolean;
@@ -37,7 +40,7 @@ interface Past {
 
 const pastOf = (g: Game): Past | null => {
   const x = g.participants[0];
-  return x ? { queueId: g.queueId, championId: x.championId, win: x.stats.win === true, k: Number(x.stats.kills ?? 0), d: Number(x.stats.deaths ?? 0), a: Number(x.stats.assists ?? 0) } : null;
+  return x ? { gameId: g.gameId, teamId: x.teamId, at: g.gameCreation, queueId: g.queueId, championId: x.championId, win: x.stats.win === true, k: Number(x.stats.kills ?? 0), d: Number(x.stats.deaths ?? 0), a: Number(x.stats.assists ?? 0) } : null;
 };
 
 interface Info {
@@ -47,8 +50,17 @@ interface Info {
 }
 
 // Cache por partida: os pedidos saem quando a partida começa a carregar, não quando a tela abre.
+const masteries = new Map<string, Promise<Mastery>>();
+function masteryOf(puuid: string): Promise<Mastery> {
+  let hit = masteries.get(puuid);
+  if (!hit) {
+    hit = getJson<Array<{ championId: number; championLevel: number; championPoints: number }>>(`/lol-champion-mastery/v1/${encodeURIComponent(puuid)}/champion-mastery`).then((l) => new Map((Array.isArray(l) ? l : []).map((m) => [m.championId, { level: m.championLevel, points: m.championPoints }])));
+    masteries.set(puuid, hit);
+  }
+  return hit;
+}
 const cache = new Map<string, { name: Promise<Info | null>; full: Promise<Info | null> }>();
-export const clearLive = () => cache.clear();
+export const clearLive = () => (cache.clear(), masteries.clear());
 
 function load(puuid: string) {
   let hit = cache.get(puuid);
@@ -68,6 +80,38 @@ function load(puuid: string) {
   void name.then((n) => n || cache.delete(puuid));
   return hit;
 }
+
+type Mastery = Map<number, { level: number; points: number }>;
+
+/** Grupos prováveis: do mesmo time agora e juntos no mesmo time em pelo menos duas partidas recentes. Puuid → número do grupo. */
+export function premades(teams: string[][], history: (puuid: string) => Past[]): Map<string, { group: number; size: number }> {
+  const out = new Map<string, { group: number; size: number }>();
+  let group = 0;
+  for (const team of teams) {
+    const games = new Map(team.map((p) => [p, new Set(history(p).map((x) => `${x.gameId}:${x.teamId}`))]));
+    const together = (a: string, b: string) => [...games.get(a)!].filter((g) => games.get(b)!.has(g)).length >= 2;
+    const left = [...team];
+    while (left.length) {
+      const members = [left.shift()!];
+      for (let i = 0; i < members.length; i++)
+        for (const other of [...left])
+          if (together(members[i]!, other)) members.push(...left.splice(left.indexOf(other), 1));
+      if (members.length < 2) continue;
+      group++;
+      for (const m of members) out.set(m, { group, size: members.length });
+    }
+  }
+  return out;
+}
+
+/** A partida recente mais nova em comum comigo: se foi do meu lado e se eu ganhei. */
+export function seenBefore(mine: Past[], theirs: Past[]): { ally: boolean; win: boolean } | null {
+  const by = new Map(theirs.map((x) => [x.gameId, x.teamId]));
+  const last = mine.filter((x) => by.has(x.gameId)).sort((a, b) => b.at - a.at)[0];
+  return last ? { ally: by.get(last.gameId) === last.teamId, win: last.win } : null;
+}
+
+const short = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
 
 /** Jogadores dos dois times; vazio fora de partida. */
 function teamsOf(lcu: Lcu): Player[][] {
@@ -94,18 +138,34 @@ export function usePrefetchLive(lcu: Lcu): void {
 
 const kdaOf = (list: Past[]) => ((list.reduce((n, x) => n + x.k + x.a, 0)) / Math.max(1, list.reduce((n, x) => n + x.d, 0))).toFixed(2);
 
-function Row({ player, info, champion, queueId, region, open }: { player: Player; info: Info | null | undefined; champion?: string; queueId?: number; region: string; open: (url: string) => unknown }) {
+function Row({ player, info, champion, queueId, region, open, duo, seen }: { duo?: { group: number; size: number }; seen?: { ally: boolean; win: boolean } | null; player: Player; info: Info | null | undefined; champion?: string; queueId?: number; region: string; open: (url: string) => unknown }) {
   const all = info?.history ?? [];
   // Partidas do mesmo modo, quando há; senão todas.
   const mode = all.filter((x) => x.queueId === queueId);
   const list = mode.length ? mode : all;
   const wins = list.filter((x) => x.win).length;
+  const form = [...list].sort((a, b) => a.at - b.at).slice(-10);
+  const [mastery, setMastery] = useState<Mastery | null>(null);
+  const puuid = player.puuid;
+  // Só depois do histórico: perfil privado vem sem ele, e a maestria também não é pedida.
+  const known = all.length > 0;
+  useEffect(() => {
+    setMastery(null);
+    if (!puuid || !known) return;
+    let live = true;
+    void masteryOf(puuid).then((m) => live && setMastery(m));
+    return () => void (live = false);
+  }, [puuid, known]);
+  const champMastery = mastery?.get(player.championId ?? 0);
   return (
     <div class="rlc-live-row">
       <img src={`/lol-game-data/assets/v1/champion-icons/${player.championId || -1}.png`} alt="" />
       <div class="rlc-live-who">
         <strong>{info ? info.riotId : info === null ? t('lvHidden') : '…'}</strong>
-        <span class="rlc-muted">{champion}</span>
+        <span class="rlc-muted">
+          {champion}
+          {champMastery ? <b class="rlc-live-mastery">{` · M${champMastery.level} ${short(champMastery.points)}`}</b> : null}
+        </span>
         {info ? <Rank puuid={player.puuid} queue="RANKED_SOLO_5x5" empty={t('unranked')} /> : null}
       </div>
       <div class="rlc-live-form">
@@ -113,6 +173,17 @@ function Row({ player, info, champion, queueId, region, open }: { player: Player
           <>
             <span>{`${t(mode.length ? 'lvInMode' : 'lvRecent').replace('{n}', String(list.length))}: ${wins}W ${list.length - wins}L · ${kdaOf(list)} KDA`}</span>
             <span>{t('lvOnChamp').replace('{n}', String(all.filter((x) => x.championId === player.championId).length))}</span>
+            <span class="rlc-live-foot">
+              {duo || seen ? (
+          <span class="rlc-live-tags">
+            {duo ? <em data-group={duo.group % 3}>{`${t(duo.size > 2 ? 'lvPremade' : 'lvDuo')} ${duo.group}`}</em> : null}
+            {seen ? <em>{`${t(seen.ally ? 'lvWithYou' : 'lvAgainstYou')} · ${t(seen.win ? 'lvYouWon' : 'lvYouLost')}`}</em> : null}
+          </span>
+        ) : null}
+              <span class="rlc-live-dots" title={t('lvForm')} aria-label={`${t('lvForm')}: ${form.map((x) => t(x.win ? 'lvWin' : 'lvLoss')).join(', ')}`}>
+                {form.map((x) => <i key={x.gameId} data-win={x.win ? 'true' : undefined} />)}
+              </span>
+            </span>
           </>
         ) : null}
       </div>
@@ -161,27 +232,44 @@ function History({ lcu, champions, region, open }: { lcu: Lcu; champions: Map<nu
   const me = lcu.chatMe.value.data?.puuid;
   const [games, setGames] = useState<Game[] | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [mode, setMode] = useState('');
+  const [champ, setChamp] = useState('');
   useEffect(() => {
     if (!me) return;
     let live = true;
-    void getJson<{ games?: { games?: Game[] } }>(`/lol-match-history/v1/products/lol/${me}/matches?begIndex=0&endIndex=19`).then((r) => live && setGames(r?.games?.games ?? []));
+    void getJson<{ games?: { games?: Game[] } }>(`/lol-match-history/v1/products/lol/${me}/matches?begIndex=0&endIndex=49`).then((r) => live && setGames(r?.games?.games ?? []));
     return () => void (live = false);
   }, [me]);
   if (!games) return <p class="rlc-muted">…</p>;
   if (!games.length) return <p class="rlc-muted">{t('lvNoHistory')}</p>;
+  const queueOf = (id: number) => lcu.queues.value.data?.find((q) => q.id === id);
+  const modeName = (g: Game) => {
+    const q = queueOf(g.queueId);
+    return q ? queueLabel(q) : (g.gameMode ?? '');
+  };
+  const champName = (g: Game) => champions.get(g.participants[0]?.championId ?? 0)?.name ?? '';
+  const names = (of: (g: Game) => string) => [...new Set(games.map(of).filter(Boolean))].sort();
+  const shown = games.filter((g) => (!mode || modeName(g) === mode) && (!champ || champName(g) === champ)).sort((a, b) => b.gameCreation - a.gameCreation);
   return (
     <div class="rlc-hist">
-      {[...games].sort((a, b) => b.gameCreation - a.gameCreation).map((g) => {
+      <div class="rlc-hist-filters">
+        {([[mode, setMode, names(modeName), 'lvAllModes'], [champ, setChamp, names(champName), 'lvAllChamps']] as const).map(([value, set, options, all]) => (
+          <select key={all} class="rlc-vt-select" aria-label={t(all)} value={value} onChange={(e) => set(e.currentTarget.value)}>
+            <option value="">{t(all)}</option>
+            {options.map((o) => <option key={o} value={o}>{o}</option>)}
+          </select>
+        ))}
+      </div>
+      {shown.map((g) => {
         const x = pastOf(g);
         if (!x) return null;
-        const queue = lcu.queues.value.data?.find((q) => q.id === g.queueId);
         return (
           <Fragment key={g.gameId}>
             <div class="rlc-hist-row" data-win={x.win ? 'true' : undefined}>
               <img src={`/lol-game-data/assets/v1/champion-icons/${x.championId}.png`} alt="" />
               <strong>{t(x.win ? 'lvWin' : 'lvLoss')}</strong>
               <span>
-                {champions.get(x.championId)?.name ?? ''} <small>{queue ? queueLabel(queue) : (g.gameMode ?? '')}</small>
+                {champions.get(x.championId)?.name ?? ''} <small>{modeName(g)}</small>
               </span>
               <span>{`${x.k} / ${x.d} / ${x.a}`}</span>
               <small>{`${Math.round(g.gameDuration / 60)} min · ${new Date(g.gameCreation).toLocaleDateString(locale(), { day: '2-digit', month: 'short' })}`}</small>
@@ -228,6 +316,9 @@ export function LiveGame({ lcu, open = openLink }: { lcu: Lcu; open?: (url: stri
   const region = (lcu.regionLocale.value.data as { region?: unknown } | undefined)?.region;
   const reg = typeof region === 'string' ? region : 'euw';
   const ids = teams.flat().flatMap((p) => (p.puuid && infos[p.puuid] ? [infos[p.puuid]!.riotId] : []));
+  const past = (puuid: string) => infos[puuid]?.history ?? [];
+  const groups = premades(teams.map((l) => l.flatMap((p) => (p.puuid ? [p.puuid] : []))), past);
+  const me = mine?.puuid ?? '';
   const search = () => query.includes('#') && open(opggUrl(reg, [query.trim()]));
   return (
     <section class="rlc-live">
@@ -246,7 +337,7 @@ export function LiveGame({ lcu, open = openLink }: { lcu: Lcu; open?: (url: stri
           list.length ? (
             <div key={i} class="rlc-live-team">
               <h3>{t(i === 0 ? 'lvTeamBlue' : 'lvTeamRed')}</h3>
-              {list.map((p, n) => <Row key={p.puuid || n} player={p} info={p.puuid ? infos[p.puuid] : null} champion={champions.get(p.championId ?? 0)?.name} queueId={queueId} region={reg} open={open} />)}
+              {list.map((p, n) => <Row key={p.puuid || n} duo={groups.get(p.puuid ?? '')} seen={p.puuid && p.puuid !== me ? seenBefore(past(me), past(p.puuid)) : null} player={p} info={p.puuid ? infos[p.puuid] : null} champion={champions.get(p.championId ?? 0)?.name} queueId={queueId} region={reg} open={open} />)}
             </div>
           ) : null,
         )}

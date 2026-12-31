@@ -55,6 +55,8 @@ export interface Prefs {
   accent: string;
   /** Abrir a partida ao vivo sozinha quando o jogo começa. */
   autoLive: boolean;
+  /** Som quando um campeão favorito aparece no banco. */
+  favSound: boolean;
   /** Visual do lobby: o anterior, cartas, ou a mistura dos dois. */
   lobbyStyle: 'classic' | 'cards' | 'mixed';
   /** Itens do trilho escondidos pelo usuário. */
@@ -102,6 +104,7 @@ export const DEFAULT_PREFS: Prefs = {
   sidebarGlass: false,
   accent: '',
   autoLive: true,
+  favSound: true,
   lobbyStyle: 'mixed',
   hiddenTabs: [],
   favChamps: [],
@@ -146,6 +149,7 @@ export function sanitizePrefs(v: unknown): Prefs {
     homeBare: bool(o.homeBare, DEFAULT_PREFS.homeBare),
     accent: typeof o.accent === 'string' && /^#[0-9a-f]{6}$/i.test(o.accent) ? o.accent.toLowerCase() : '',
     autoLive: bool(o.autoLive, DEFAULT_PREFS.autoLive),
+    favSound: bool(o.favSound, DEFAULT_PREFS.favSound),
     lobbyStyle: o.lobbyStyle === 'classic' || o.lobbyStyle === 'cards' ? o.lobbyStyle : 'mixed',
     hiddenTabs: Array.isArray(o.hiddenTabs) ? o.hiddenTabs.filter((x): x is string => typeof x === 'string') : [],
     favChamps: Array.isArray(o.favChamps) ? o.favChamps.filter((x): x is number => typeof x === 'number') : [],

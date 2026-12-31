@@ -295,3 +295,16 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-cs-gfav { position: absolute; top: 2px; left: 2px; z-index: 2; padding: 0 4px; border: 0; background: rgba(1, 10, 19, 0.7); color: var(--rlc-color-textMuted); font-size: 13px; opacity: 0; cursor: pointer; }
 #rlc-root .rlc-cs-tile:hover .rlc-cs-gfav, #rlc-root .rlc-cs-gfav:focus-visible { opacity: 1; }
 #rlc-root .rlc-cs-gfav[aria-pressed="true"] { opacity: 1; color: var(--rlc-color-accent); }
+
+/* 22. Partida ao vivo: maestria, sequência e marcas; filtros do histórico */
+#rlc-root .rlc-live-row { min-height: 72px; }
+#rlc-root .rlc-live-mastery { font-weight: 600; color: var(--rlc-color-text); }
+#rlc-root .rlc-live-dots { display: flex; justify-content: flex-end; gap: 3px; margin-top: 2px; }
+#rlc-root .rlc-live-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--rlc-color-teamRed, rgba(220, 80, 90, 1)); }
+#rlc-root .rlc-live-dots i[data-win="true"] { background: var(--rlc-color-teamBlue, rgba(90, 160, 255, 1)); }
+#rlc-root .rlc-live-tags { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+#rlc-root .rlc-live-tags em { padding: 0 6px; border: 1px solid var(--rlc-color-border); font-size: 11px; font-style: normal; color: var(--rlc-color-text); }
+#rlc-root .rlc-live-tags em[data-group] { border-color: var(--rlc-color-accent); background: rgba(var(--my-accent-rgb, 200, 170, 110), 0.18); }
+#rlc-root .rlc-hist-filters { display: flex; justify-content: flex-end; gap: 8px; }
+#rlc-root .rlc-live-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 2px; }
+#rlc-root .rlc-live-foot .rlc-live-dots, #rlc-root .rlc-live-foot .rlc-live-tags { margin: 0; }

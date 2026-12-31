@@ -27,6 +27,14 @@ export function playChatSound(audio: ClientAudio | null | undefined): void {
   if (prefs.value.chatSound) playSfx('chat', audio);
 }
 
+/** Último som do client lido, para avisos disparados fora do App. */
+let lastAudio: ClientAudio | null | undefined;
+
+/** Um campeão favorito apareceu no banco. */
+export function playFavSound(): void {
+  if (prefs.value.favSound) playSfx('chat', lastAudio);
+}
+
 /** `/lol-settings/v1/local/lol-audio`: o som do client (Configurações › Som). */
 export interface ClientAudio {
   masterSoundEnabled?: boolean;
@@ -77,6 +85,7 @@ export function useSound(root: HTMLElement, screen: string, visible: boolean, fo
   // O ouvinte de cliques lê o som do client mais recente sem se registrar de novo.
   const audioNow = useRef(audio);
   audioNow.current = audio;
+  lastAudio = audio;
 
   useEffect(() => {
     if (!playMusic) return;

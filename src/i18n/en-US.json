@@ -1347,5 +1347,16 @@
   "stLobbyMixed": "Mixed",
   "stLobbyCards": "Cards",
   "stLobbyClassic": "Classic",
-  "storeSkinOwned": "Chromas for owned skins"
+  "storeSkinOwned": "Chromas for owned skins",
+  "lvForm": "Recent games, newest on the right",
+  "lvDuo": "Duo",
+  "lvPremade": "Premade",
+  "lvWithYou": "With you",
+  "lvAgainstYou": "Against you",
+  "lvYouWon": "you won",
+  "lvYouLost": "you lost",
+  "lvAllModes": "All modes",
+  "lvAllChamps": "All champions",
+  "stFavSound": "Favourite on the bench",
+  "stFavSoundDesc": "Play a sound when a favourite champion shows up on the ARAM bench."
 }

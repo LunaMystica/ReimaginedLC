@@ -1,3 +1,4 @@
+import { playFavSound } from '../../shell/sound';
 import { prefs, toggleFavChamp } from '../../shell/prefs';
 import { t, type TextKey } from '../../i18n';
 import type { Champion } from '../../data/gamedata';
@@ -103,6 +104,23 @@ function SwapCard({ route, incoming, contract, who, mine, theirs }: { route: str
 export const BENCH_COOLDOWN_MS = 3000;
 
 /** Campeões que chegaram ao banco há menos de `BENCH_COOLDOWN_MS` (um aliado acabou de trocar). */
+/** Som quando um favorito chega ao banco; o que eu mesmo acabei de devolver não conta. */
+function useFavAlert(fresh: Set<number>, mine: number): void {
+  const before = useRef(new Set<number>());
+  const last = useRef(mine);
+  const gave = useRef(0);
+  if (last.current !== mine) {
+    gave.current = last.current;
+    last.current = mine;
+  }
+  const key = [...fresh].join(',');
+  useEffect(() => {
+    const news = [...fresh].filter((id) => !before.current.has(id) && id !== gave.current);
+    before.current = new Set(fresh);
+    if (news.some((id) => prefs.value.favChamps.includes(id))) playFavSound();
+  }, [key]);
+}
+
 function useArrivals(ids: number[]): Set<number> {
   const seen = useRef<Set<number> | null>(null);
   const timers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
@@ -151,6 +169,7 @@ export function Bench({ session, champions, subset, pickable, readOnly = false }
   if (!show) return null;
   const bench = (session.benchChampions ?? []) as Array<{ championId: number }>;
   const fresh = useArrivals(bench.map((b) => b.championId));
+  useFavAlert(fresh, session.myTeam?.find((c) => c.cellId === session.localPlayerCellId)?.championId ?? 0);
   // Lista ainda carregando: ninguém fica bloqueado antes da hora.
   const canPlay = (id: number) => !pickable || pickable.includes(id);
   return (

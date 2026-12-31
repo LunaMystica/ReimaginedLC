@@ -1347,5 +1347,16 @@
   "stLobbyMixed": "Misto",
   "stLobbyCards": "Cartas",
   "stLobbyClassic": "Clássico",
-  "storeSkinOwned": "Cromas de skins que possuo"
+  "storeSkinOwned": "Cromas de skins que possuo",
+  "lvForm": "Partidas recentes, a mais nova à direita",
+  "lvDuo": "Dupla",
+  "lvPremade": "Grupo",
+  "lvWithYou": "Com você",
+  "lvAgainstYou": "Contra você",
+  "lvYouWon": "você ganhou",
+  "lvYouLost": "você perdeu",
+  "lvAllModes": "Todos os modos",
+  "lvAllChamps": "Todos os campeões",
+  "stFavSound": "Favorito no banco",
+  "stFavSoundDesc": "Toca um som quando um campeão favorito aparece no banco do ARAM."
 }
