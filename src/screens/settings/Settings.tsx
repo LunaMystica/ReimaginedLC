@@ -463,6 +463,9 @@ function Appearance({ lcu, themes, onEdit }: { lcu: Lcu; themes: ThemeEngine; on
         <Row name={t('stFavSound')} desc={t('stFavSoundDesc')}>
           <Switch label={t('stFavSound')} checked={prefs.value.favSound} onChange={(favSound) => setPrefs({ favSound })} />
         </Row>
+        <Row name={t('stChatCollapsed')} desc={t('stChatCollapsedDesc')}>
+          <Switch label={t('stChatCollapsed')} checked={prefs.value.chatCollapsed} onChange={(chatCollapsed) => setPrefs({ chatCollapsed })} />
+        </Row>
         <Row name={t('stLobbyStyle')} desc={t('stLobbyStyleDesc')}>
           <select class="rlc-vt-select" aria-label={t('stLobbyStyle')} value={prefs.value.lobbyStyle} onChange={(e) => setPrefs({ lobbyStyle: e.currentTarget.value as 'classic' | 'cards' | 'mixed' })}>
             <option value="mixed">{t('stLobbyMixed')}</option>

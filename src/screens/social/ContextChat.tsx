@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '../../i18n';
 import type { Lcu } from '../../lcu';
 import { request } from '../../lcu/request';
+import { prefs } from '../../shell/prefs';
 import { useAction } from '../../ui/useAction';
 import { ChatBody } from './Chat';
 
@@ -13,8 +14,8 @@ export interface RoomJoin {
   mucJwtDto: { targetRegion?: string } & Record<string, unknown>;
 }
 
-/** Salas que o usuário recolheu à mão: continuam recolhidas se o chat sair e voltar (ir ao perfil e voltar). */
-const collapsed = new Set<string>();
+/** O que o usuário fez à mão em cada sala (aberto ou não): vale se o chat sair e voltar (ir ao perfil e voltar). */
+const chosen = new Map<string, boolean>();
 /** Salas do pós-jogo em que o usuário ligou as mensagens dos jogadores (o client da Riot as esconde até pedir). */
 const optedIn = new Set<string>();
 /** Chat da sala aberto e à vista: o lobby sobe o nome da primeira vaga só enquanto ele ocupa o canto (lobby.css). */
@@ -23,12 +24,12 @@ export const roomChatOpen = signal(false);
 const CLOSE_MS = 340;
 
 /**
- * Chat da sala (lobby, seleção de campeões, pós-jogo): painel no canto inferior esquerdo, aberto em cada sala nova.
+ * Chat da sala (lobby, seleção de campeões, pós-jogo): painel no canto inferior esquerdo, aberto ou recolhido conforme o ajuste.
  * A conversa é a que começa com o `multiUserChatId` da sala. Quem entra na sala é a tela da Riot; escondida,
  * às vezes ela não entra (lobby aberto por nós), então com `join` entramos uma vez.
  */
 export function ContextChat({ lcu, roomId, join, hidden = false }: { lcu: Lcu; roomId: string | null | undefined; join?: RoomJoin; hidden?: boolean }) {
-  const [open, setOpen] = useState(() => !roomId || !collapsed.has(roomId));
+  const [open, setOpen] = useState(() => (roomId ? chosen.get(roomId) : undefined) ?? !prefs.value.chatCollapsed);
   // A conversa continua montada enquanto o painel encolhe, para a animação de fechar não esvaziar de uma vez.
   const [closing, setClosing] = useState(false);
   useEffect(() => {
@@ -37,8 +38,7 @@ export function ContextChat({ lcu, roomId, join, hidden = false }: { lcu: Lcu; r
     return () => clearTimeout(id);
   }, [closing]);
   const toggle = () => {
-    if (roomId && open) collapsed.add(roomId);
-    else if (roomId) collapsed.delete(roomId);
+    if (roomId) chosen.set(roomId, !open);
     setClosing(open);
     setOpen(!open);
   };

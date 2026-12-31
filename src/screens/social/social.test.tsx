@@ -16,6 +16,7 @@ let fetchMock: ReturnType<typeof vi.fn>;
 let emit: (uri: string, type: string, data: unknown) => void;
 beforeEach(() => {
   setLocale('pt_BR');
+  prefs.value = { ...DEFAULT_PREFS, chatCollapsed: false };
   root = document.body.appendChild(document.createElement('div'));
   fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
   vi.stubGlobal('fetch', fetchMock);
@@ -383,4 +384,15 @@ test('chat do pós-jogo: mostra quem saiu e o botão pede à LCU as mensagens do
   expect(sent).toHaveLength(1);
   expect((sent[0]![1] as RequestInit).body).toBe('true');
   expect(btn('Ocultar mensagens dos jogadores')).toBeDefined();
+});
+
+test('chat da sala começa recolhido por padrão e abre no clique', async () => {
+  prefs.value = { ...DEFAULT_PREFS };
+  const lcu = withValues({ conversations: ready([{ id: 'quieta-1@pvp.net', type: 'customGame', unreadMessageCount: 0 }]) });
+  act(() => render(<ContextChat lcu={lcu} roomId="quieta-1" />, root));
+  await settle();
+  const toggle = root.querySelector<HTMLButtonElement>('.rlc-ctx-toggle')!;
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  act(() => toggle.click());
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
 });

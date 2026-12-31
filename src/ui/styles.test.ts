@@ -135,3 +135,10 @@ test('loja: o botão Ver do banner fica acima dos pontinhos do carrossel, sem en
   // Pontinhos: 4px de altura a partir do fundo; o botão começa pelo menos 10px acima deles.
   expect(bottom(go)).toBeGreaterThanOrEqual(bottom(dots) + 4 + 10);
 });
+
+test('movimento extra: só sem "reduzir movimento" no sistema, e sem transform (que moveria peças já posicionadas)', () => {
+  const css = readFileSync('src/ui/design.css', 'utf8');
+  const motion = css.slice(css.indexOf('/* 35.'));
+  expect(motion).toContain('@media (prefers-reduced-motion: no-preference)');
+  expect(motion).not.toMatch(/\btransform:/);
+});

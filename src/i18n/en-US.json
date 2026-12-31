@@ -1346,6 +1346,8 @@
   "lvLoss": "Defeat",
   "lvPlayers": "Players",
   "lvNoHistory": "No recent matches.",
+  "stChatCollapsed": "Room chat starts collapsed",
+  "stChatCollapsedDesc": "Click the chat bar to open it.",
   "stLobbyStyle": "Lobby style",
   "stLobbyStyleDesc": "How the lobby looks.",
   "stLobbyMixed": "Mixed",

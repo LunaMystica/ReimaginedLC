@@ -459,3 +459,69 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
   border: 2px solid rgba(var(--my-accent-rgb, 244, 144, 196), 0.75); border-radius: 16px;
   background: linear-gradient(transparent 55%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.2));
 }
+
+/* 35. Movimento e efeitos. Só com animações ligadas (Ajustes) e sem "reduzir movimento" no sistema.
+   Usa translate/scale (não transform) para não brigar com as posições que já usam transform. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Telas sem entrada própria em styles.css */
+  #rlc-root:not([data-motion="reduced"]) .rlc-profile,
+  #rlc-root:not([data-motion="reduced"]) .rlc-live { animation: rlc-ux-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+  /* Listas entram em cascata */
+  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :not(.rlc-hist-filters),
+  #rlc-root:not([data-motion="reduced"]) .rlc-live-row { animation: rlc-ux-in 0.35s ease backwards; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(3), #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(2) { animation-delay: 0.04s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(4), #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(3) { animation-delay: 0.08s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(5), #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(4) { animation-delay: 0.12s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(6), #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(5) { animation-delay: 0.16s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(n + 7) { animation-delay: 0.2s; }
+
+  /* Botões: sobem um pouco ao passar o mouse, afundam ao clicar */
+  #rlc-root:not([data-motion="reduced"]) .rlc-button,
+  #rlc-root:not([data-motion="reduced"]) .rlc-col-invite,
+  #rlc-root:not([data-motion="reduced"]) .rlc-rail-item,
+  #rlc-root:not([data-motion="reduced"]) .rlc-hist-row { transition: translate 0.16s ease, scale 0.12s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-button:hover:not(:disabled),
+  #rlc-root:not([data-motion="reduced"]) .rlc-col-invite:hover { translate: 0 -2px; filter: brightness(1.08); }
+  #rlc-root:not([data-motion="reduced"]) .rlc-button:active:not(:disabled),
+  #rlc-root:not([data-motion="reduced"]) .rlc-col-invite:active,
+  #rlc-root:not([data-motion="reduced"]) .rlc-rail-item:active { scale: 0.96; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-hist-row:hover { translate: 4px 0; }
+
+  /* Ação principal: brilho ao passar o mouse; reflexo de tempos em tempos no lobby */
+  #rlc-root .rlc-button[data-variant="primary"]:hover:not(:disabled) { box-shadow: 0 6px 22px rgba(var(--my-accent-rgb, 244, 144, 196), 0.45); }
+  #rlc-root:not([data-motion="reduced"]) .rlc-lobby .rlc-button[data-variant="primary"]:not(:disabled) {
+    background-image: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.45) 50%, transparent 60%);
+    background-size: 250% 100%; background-repeat: no-repeat; background-position: 150% 0;
+    animation: rlc-ux-shine 5s ease-in-out infinite;
+  }
+
+  /* Abas do topo: o sublinhado cresce do meio */
+  #rlc-root .rlc-app .rlc-rail-tabs .rlc-rail-item { position: relative; }
+  #rlc-root .rlc-app .rlc-rail-tabs .rlc-rail-item::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px; background: var(--rlc-color-textMuted); scale: 0 1; transition: scale 0.22s ease; }
+  #rlc-root .rlc-app .rlc-rail-tabs .rlc-rail-item:not([aria-current="page"]):hover::after { scale: 1 1; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-rail-end .rlc-rail-item:hover { translate: 0 -2px; }
+
+  /* Lobby: ícones reagem, sua moldura respira e faíscas piscam no fundo */
+  #rlc-root:not([data-motion="reduced"]) .rlc-col-icon img { transition: scale 0.2s ease, box-shadow 0.2s ease; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-col:hover .rlc-col-icon img { scale: 1.06; box-shadow: 0 0 22px rgba(var(--my-accent-rgb, 244, 144, 196), 0.5); }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-lobby[data-style="classic"] .rlc-stage > .rlc-col[data-local]::before { animation: rlc-ux-breathe 4s ease-in-out infinite; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-lobby::before {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 28%, rgba(255, 255, 255, 0.9) 0 1px, rgba(var(--my-accent-rgb, 244, 144, 196), 0.5) 2px, transparent 5px),
+      radial-gradient(circle at 31% 62%, rgba(255, 255, 255, 0.8) 0 1px, transparent 4px),
+      radial-gradient(circle at 47% 17%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.9) 0 1px, transparent 5px),
+      radial-gradient(circle at 68% 44%, rgba(255, 255, 255, 0.8) 0 1px, rgba(183, 166, 245, 0.5) 2px, transparent 5px),
+      radial-gradient(circle at 83% 23%, rgba(255, 255, 255, 0.9) 0 1px, transparent 4px),
+      radial-gradient(circle at 91% 68%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.8) 0 1px, transparent 5px);
+    animation: rlc-ux-twinkle 6s ease-in-out infinite alternate;
+  }
+
+  /* Menus surgem em vez de piscar */
+  #rlc-root:not([data-motion="reduced"]) .rlc-menu { animation: rlc-ux-in 0.16s ease backwards; }
+}
+@keyframes rlc-ux-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes rlc-ux-shine { 0%, 65% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+@keyframes rlc-ux-breathe { 50% { opacity: 0.6; } }
+@keyframes rlc-ux-twinkle { from { opacity: 0.15; translate: 0 6px; } 50% { opacity: 0.7; } to { opacity: 0.3; translate: 0 -6px; } }

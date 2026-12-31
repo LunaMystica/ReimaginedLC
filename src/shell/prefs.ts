@@ -59,6 +59,8 @@ export interface Prefs {
   favSound: boolean;
   /** Visual do lobby: o anterior, cartas, ou a mistura dos dois. */
   lobbyStyle: 'classic' | 'cards' | 'mixed';
+  /** Chat da sala começa recolhido em cada sala nova. */
+  chatCollapsed: boolean;
   /** Itens do trilho escondidos pelo usuário. */
   hiddenTabs: string[];
   /** Campeões favoritos, realçados no banco do ARAM. */
@@ -106,6 +108,7 @@ export const DEFAULT_PREFS: Prefs = {
   autoLive: true,
   favSound: true,
   lobbyStyle: 'mixed',
+  chatCollapsed: true,
   hiddenTabs: [],
   favChamps: [],
   riftMap: true,
@@ -131,6 +134,7 @@ export function sanitizePrefs(v: unknown): Prefs {
     readyCheckAnim: bool(o.readyCheckAnim, DEFAULT_PREFS.readyCheckAnim),
     readyCheckStyle: oneOf(o.readyCheckStyle, ['iris', 'curtain', 'wave', 'band', 'card', 'cinema'], DEFAULT_PREFS.readyCheckStyle),
     lobbyAnim: bool(o.lobbyAnim, DEFAULT_PREFS.lobbyAnim),
+    chatCollapsed: bool(o.chatCollapsed, DEFAULT_PREFS.chatCollapsed),
     runesAuto: bool(o.runesAuto, DEFAULT_PREFS.runesAuto),
     runesMatchup: bool(o.runesMatchup, DEFAULT_PREFS.runesMatchup),
     runesApplyOnLock: bool(o.runesApplyOnLock, DEFAULT_PREFS.runesApplyOnLock),

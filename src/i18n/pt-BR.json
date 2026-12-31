@@ -1346,6 +1346,8 @@
   "lvLoss": "Derrota",
   "lvPlayers": "Jogadores",
   "lvNoHistory": "Nenhuma partida recente.",
+  "stChatCollapsed": "Chat da sala começa recolhido",
+  "stChatCollapsedDesc": "Clique na barra do chat para abrir.",
   "stLobbyStyle": "Visual do lobby",
   "stLobbyStyleDesc": "Como o lobby aparece.",
   "stLobbyMixed": "Misto",
