@@ -90,7 +90,7 @@ test('vitrine: nome grande e uma linha com elo, nível e taxa de vitórias', asy
   const rank = root.querySelector('.rlc-pf-line .rlc-rank')!;
   expect(rank.querySelector('img')!.getAttribute('src')).toContain('ranked-mini-crests/gold.svg');
   expect(rank.textContent).toBe('• Ouro II 48 PdL');
-  expect(root.querySelector('.rlc-pf-line > span:last-child')!.textContent).toBe('nível 312 · 54% de vitórias');
+  expect(root.querySelector('.rlc-pf-line > span:last-child')!.textContent).toBe('nível 312 · 60% de vitórias (últimas 5)');
   // Sem o estandarte pendurado (elo passado/evento): só o brasão; o histórico já vem aberto.
   expect(root.querySelector('.rlc-pf-banner')).toBeNull();
   expect(root.querySelector('.rlc-pf-crest .rlc-pf-icon')).not.toBeNull();

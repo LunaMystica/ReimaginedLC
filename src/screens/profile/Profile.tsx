@@ -133,9 +133,19 @@ export function Profile({ lcu, puuid }: { lcu: Lcu; puuid: string }) {
     return () => void (live = false);
   }, [lcu, look.skin]);
   const splash = useDecoded(splashUrl);
-  const games = (solo?.wins ?? 0) + (solo?.losses ?? 0);
+  // Taxa de vitórias das últimas partidas em todos os modos: quem joga ARAM não tem (ou quase não tem) ranqueada.
+  // Uma busca só: a mesma lista alimenta a taxa do cabeçalho e o histórico (null = carregando).
+  const [matches, setMatches] = useState<Game[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    setMatches(null);
+    void getJson<{ games?: { games?: Game[] } }>(`/lol-match-history/v1/products/lol/${id}/matches`).then((r) => live && setMatches(r?.games?.games ?? []));
+    return () => void (live = false);
+  }, [id]);
+  const recent = matches ?? [];
+  const wins = recent.filter((g) => g.participants?.[0]?.stats?.win).length;
   // O elo vem do <Rank> (`{ícone} • {elo} {PDL}`); aqui só nível e taxa de vitórias.
-  const line = [level ? `${t('level')} ${level}` : '', games ? `${Math.round(((solo!.wins ?? 0) / games) * 100)}${t('winRateSuffix')}` : '']
+  const line = [level ? `${t('level')} ${level}` : '', recent.length ? `${Math.round((wins / recent.length) * 100)}${t('winRateRecent').replace('{n}', String(recent.length))}` : '']
     .filter(Boolean)
     .join(' · ');
 
@@ -192,7 +202,7 @@ export function Profile({ lcu, puuid }: { lcu: Lcu; puuid: string }) {
             setLeaving(null);
           }}
         >
-          {tab === 'ranked' ? <RankedCards ranked={ranked} queues={lcu.queues.value.data ?? []} /> : <History lcu={lcu} puuid={puuid} ranked={ranked} />}
+          {tab === 'ranked' ? <RankedCards ranked={ranked} queues={lcu.queues.value.data ?? []} /> : <History lcu={lcu} puuid={puuid} ranked={ranked} matches={matches} />}
         </HistorySheet>
       ) : null}
       {tab === 'mastery' ? <Mastery lcu={lcu} puuid={puuid} /> : null}
@@ -255,24 +265,14 @@ export function GameSwitch({ menu }: { menu?: QueueMenu }) {
   );
 }
 
-function History({ lcu, puuid, ranked }: { lcu: Lcu; puuid: string; ranked: Ranked }) {
+function History({ lcu, puuid, ranked, matches }: { lcu: Lcu; puuid: string; ranked: Ranked; matches: Game[] | null }) {
   const head = (menu?: QueueMenu) => <GameSwitch menu={menu} />;
   const icons = useIcons(lcu);
-  const [games, setGames] = useState<Game[]>([]);
+  const games = matches ?? [];
   const [filter, setFilter] = useState<QueueFilter>('all');
   const [open, setOpen] = useState<{ gameId: number; originY: number } | null>(null);
-  const [loading, setLoading] = useState(true);
-  // A LCU ignora begIndex/endIndex e sempre devolve as ~20 últimas partidas: uma busca só, sem paginação.
-  useEffect(() => {
-    let live = true;
-    setLoading(true);
-    void getJson<{ games?: { games?: Game[] } }>(`/lol-match-history/v1/products/lol/${encodeURIComponent(puuid)}/matches`).then((r) => {
-      if (!live) return;
-      setLoading(false);
-      setGames(r?.games?.games ?? []);
-    });
-    return () => void (live = false);
-  }, [puuid]);
+  const loading = !matches;
+  // A LCU ignora begIndex/endIndex e sempre devolve as ~20 últimas partidas: sem paginação.
   const queueName = (id: number) => lcu.queues.value.data?.find((q) => q.id === id)?.name ?? '';
 
   if (open) return <MatchDetail lcu={lcu} puuid={puuid} gameId={open.gameId} originY={open.originY} onBack={() => setOpen(null)} />;

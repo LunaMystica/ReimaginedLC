@@ -525,3 +525,11 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 @keyframes rlc-ux-shine { 0%, 65% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
 @keyframes rlc-ux-breathe { 50% { opacity: 0.6; } }
 @keyframes rlc-ux-twinkle { from { opacity: 0.15; translate: 0 6px; } 50% { opacity: 0.7; } to { opacity: 0.3; translate: 0 -6px; } }
+
+/* 36. Skins e campeões: a arte é mais alta que o cartão; alinha pelo topo para não cortar a cabeça. */
+#rlc-root .rlc-vt:not([data-square]) .rlc-vt-tile img { object-position: center top; }
+
+/* 37. Tamanho escolhido no controle deslizante; 308x560 é o formato da arte de carregamento, então nada é cortado. */
+#rlc-root .rlc-vt:not([data-square]) .rlc-vt-grid { grid-template-columns: repeat(auto-fill, minmax(var(--vt-size, 160px), 1fr)); }
+#rlc-root .rlc-vt:not([data-square]) .rlc-vt-tile { aspect-ratio: 308 / 560; contain-intrinsic-size: auto var(--vt-size, 160px) auto calc(var(--vt-size, 160px) * 1.82); }
+#rlc-root .rlc-vt-size { width: 120px; margin-left: auto; accent-color: var(--rlc-color-accent); cursor: pointer; }

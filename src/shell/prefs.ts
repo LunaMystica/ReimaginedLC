@@ -61,6 +61,8 @@ export interface Prefs {
   lobbyStyle: 'classic' | 'cards' | 'mixed';
   /** Chat da sala começa recolhido em cada sala nova. */
   chatCollapsed: boolean;
+  /** Largura mínima (px) dos cartões de skins e campeões na Coleção. */
+  skinSize: number;
   /** Itens do trilho escondidos pelo usuário. */
   hiddenTabs: string[];
   /** Campeões favoritos, realçados no banco do ARAM. */
@@ -109,6 +111,7 @@ export const DEFAULT_PREFS: Prefs = {
   favSound: true,
   lobbyStyle: 'mixed',
   chatCollapsed: true,
+  skinSize: 160,
   hiddenTabs: [],
   favChamps: [],
   riftMap: true,
@@ -135,6 +138,7 @@ export function sanitizePrefs(v: unknown): Prefs {
     readyCheckStyle: oneOf(o.readyCheckStyle, ['iris', 'curtain', 'wave', 'band', 'card', 'cinema'], DEFAULT_PREFS.readyCheckStyle),
     lobbyAnim: bool(o.lobbyAnim, DEFAULT_PREFS.lobbyAnim),
     chatCollapsed: bool(o.chatCollapsed, DEFAULT_PREFS.chatCollapsed),
+    skinSize: typeof o.skinSize === 'number' && Number.isFinite(o.skinSize) ? Math.min(260, Math.max(110, Math.round(o.skinSize))) : DEFAULT_PREFS.skinSize,
     runesAuto: bool(o.runesAuto, DEFAULT_PREFS.runesAuto),
     runesMatchup: bool(o.runesMatchup, DEFAULT_PREFS.runesMatchup),
     runesApplyOnLock: bool(o.runesApplyOnLock, DEFAULT_PREFS.runesApplyOnLock),

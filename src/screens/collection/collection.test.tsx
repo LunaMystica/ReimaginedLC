@@ -271,3 +271,22 @@ test('feitiços: modos com nome legível, sem ids internos, e sem feitiço sem m
   expect([...d.querySelectorAll('.rlc-vt-modes span')].map((s) => s.textContent)).toEqual(["Summoner's Rift", 'ARAM']);
   expect(d.textContent).not.toContain('CLASSIC');
 });
+
+test('controle de tamanho dos cartões: guarda a escolha e muda a grade', async () => {
+  const { Vitrine } = await import('./Vitrine');
+  const { prefs, DEFAULT_PREFS } = await import('../../shell/prefs');
+  const { render: draw } = await import('preact');
+  const { act: run } = await import('preact/test-utils');
+  prefs.value = { ...DEFAULT_PREFS };
+  const host = document.body.appendChild(document.createElement('div'));
+  run(() => draw(<Vitrine items={[]} placeholder="x" onPick={() => {}} detail={null} onClose={() => {}} />, host));
+  const slider = host.querySelector<HTMLInputElement>('.rlc-vt-size')!;
+  run(() => {
+    slider.value = '220';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  expect(prefs.value.skinSize).toBe(220);
+  expect(host.querySelector<HTMLElement>('.rlc-vt')!.getAttribute('style')).toContain('220px');
+  draw(null, host);
+  host.remove();
+});

@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { prefs, setPrefs } from '../../shell/prefs';
 import { t } from '../../i18n';
 import { readSetting, writeSetting } from '../../shell/storage';
 import { Crossfade } from '../../ui/Crossfade';
@@ -36,10 +37,11 @@ export function Vitrine({ items, tools, placeholder, square = false, onPick, onM
   const q = query.trim().toLocaleLowerCase();
   const list = q ? items.filter((i) => `${i.name} ${i.search ?? ''}`.toLocaleLowerCase().includes(q)) : items;
   return (
-    <div class="rlc-vt" data-square={square ? 'true' : undefined}>
+    <div class="rlc-vt" data-square={square ? 'true' : undefined} style={square ? undefined : { '--vt-size': `${prefs.value.skinSize}px` }}>
       <div class="rlc-vt-tools">
         <input type="search" class="rlc-vt-search" placeholder={placeholder} aria-label={placeholder} value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
         {tools}
+        {square ? null : <input type="range" class="rlc-vt-size" min={110} max={260} step={10} aria-label={t('colSize')} title={t('colSize')} value={prefs.value.skinSize} onInput={(e) => setPrefs({ skinSize: Number(e.currentTarget.value) })} />}
       </div>
       <div class="rlc-vt-grid">
         {list.length ? null : <p class="rlc-muted">{t('colEmpty')}</p>}
