@@ -28,6 +28,13 @@
 #rlc-root[data-visible='true'] { display: block; }
 /* Única regra fora de #rlc-root: o menu do Pengu Loader (Ctrl+K, z-index 99) abre por cima da camada, não atrás dela. */
 #pengu-root { position: relative; z-index: 2147483100; }
+/* Plugin Sona: o painel (F1) e as janelas dele ficam no body e abrem por cima da camada, como o menu do Pengu. */
+#sona-root { z-index: 2147483100 !important; }
+#sona-update-notes-root, #sona-match-history-modal-root, #sona-lobby-member-match-history-root, #sona-game-analysis-root, #sona-game-analysis-match-modal-root, #sona-opgg-ingame-modal-root, #sona-profile-bg-root, #sona-custom-banner-root { position: relative; z-index: 2147483100; }
+#sona-quit-confirm-overlay { z-index: 2147483100 !important; }
+/* A janela do F1 e as dicas do Sona vão direto para o body (portal), fora de #sona-root. */
+body > .sona-modal-overlay { z-index: 2147483100 !important; }
+body > .sona-availability-menu, body > .sobp-official-tooltip { z-index: 2147483110 !important; }
 /* Aviso nativo da Riot aberto (src/shell/riotNotices.ts): o gerenciador de camadas dela sobe acima da camada. O chat da
    Riot mora no mesmo gerenciador e continua escondido. Fixo em tela cheia: o gerenciador é estático e sem tamanho, e
    os modais (absolutos) se posicionam pela tela. Só o aviso recebe clique. */

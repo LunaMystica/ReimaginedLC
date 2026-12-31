@@ -25,7 +25,6 @@ import { canReportFromHistory, PlayerMenu, ReportDialog, useReported, type EogTa
 
 type Tab = 'summary' | 'history' | 'ranked' | 'mastery';
 const TABS: Array<[Tab, TextKey]> = [
-  ['summary', 'profileSummary'],
   ['history', 'profileHistory'],
   ['ranked', 'profileRanked'],
   ['mastery', 'profileMastery'],
@@ -76,13 +75,17 @@ function useChampions(lcu: Lcu) {
 
 /** Perfil de um jogador (o próprio ou um amigo): vitrine e abas Histórico, Ranqueadas, Maestria. */
 export function Profile({ lcu, puuid }: { lcu: Lcu; puuid: string }) {
-  const [tab, setTab] = useState<Tab>('summary');
+  const [tab, setTab] = useState<Tab>('history');
   // Aba para onde vai quando o quadro do histórico termina de descer; null = quadro parado.
   const [leaving, setLeaving] = useState<Tab | null>(null);
   // Histórico e Ranqueadas sobem num quadro abaixo do nome. Com o quadro aberto, trocar de aba (ou clicar na mesma
   // de novo) desce o quadro antes.
   const sheet = tab === 'history' || tab === 'ranked';
-  const pick = (k: Tab) => (sheet ? setLeaving(k === tab ? 'summary' : k) : setTab(k));
+  const pick = (k: Tab) => {
+    if (k === tab) return setLeaving(null);
+    if (sheet) setLeaving(k);
+    else setTab(k);
+  };
   const id = encodeURIComponent(puuid);
   const summoner = useFetched<Summoner>(`/lol-summoner/v2/summoners/puuid/${id}`);
   const fetchedRanked = useFetched<Ranked>(`/lol-ranked/v1/ranked-stats/${id}`);
@@ -159,7 +162,7 @@ export function Profile({ lcu, puuid }: { lcu: Lcu; puuid: string }) {
           </div>
         </div>
       ) : null}
-      {own && tab === 'summary' && !leaving ? (
+      {own && tab === 'history' && !leaving ? (
         <button type="button" class="rlc-button rlc-pf-customize" data-variant="pill" onClick={() => setCustomizing('icons')}>
           {t('profCustomize')}
         </button>
@@ -183,7 +186,7 @@ export function Profile({ lcu, puuid }: { lcu: Lcu; puuid: string }) {
           key={tab}
           label={t(tab === 'ranked' ? 'profileRanked' : 'profileHistory')}
           leaving={!!leaving}
-          onLeave={() => !customizing && setLeaving('summary')}
+          onLeave={() => {}}
           onClosed={() => {
             setTab(leaving ?? 'summary');
             setLeaving(null);

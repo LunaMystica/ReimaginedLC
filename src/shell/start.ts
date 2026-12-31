@@ -5,6 +5,8 @@ import { setLocale, t } from '../i18n';
 import { createLcu } from '../lcu';
 import { createThemeEngine } from '../theme/engine';
 import css from '../ui/styles.css?inline';
+import normal from '../ui/normal.css?inline';
+import { applyAccent } from './accent';
 import { App, RIOT_ROOT_ID } from './App';
 import { Boundary } from './Boundary';
 import { loadEndpoints } from '../lcu/capabilities';
@@ -20,7 +22,7 @@ import { startServices } from '../extensions';
 import { startAppearOffline } from '../plugins/appearOffline';
 import { startAutoAccept } from '../plugins/autoAccept';
 import { startSpotify } from '../plugins/spotify';
-import { startCustomCss } from '../theme/customCss';
+import { customCss, setCustomCss, startCustomCss } from '../theme/customCss';
 import { watchScrollEdges } from '../ui/scrollEdges';
 import { watchRiotNotices } from './riotNotices';
 
@@ -45,6 +47,7 @@ export async function start(): Promise<void> {
     font('quicksand-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'),
     font('quicksand-latin-ext.woff2', 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF'),
     css,
+    normal,
   ].join('\n');
   document.head.append(style);
 
@@ -97,6 +100,9 @@ export async function start(): Promise<void> {
     startSpotify(lcu);
     // CSS do usuário: depois do nosso <style>, para vencer na cascata.
     startCustomCss();
+    // A aparência "normal" agora vem no plugin: a cópia antiga dela no CSS do usuário travaria a cor de destaque.
+    if (customCss.value.on && customCss.value.css.includes('closer to the stock League client')) setCustomCss({ ...customCss.value, on: false });
+    applyAccent(root);
     effect(() => {
       const client = lcu.regionLocale.value.data?.locale;
       const locale = effectiveLocale(prefs.value.locale, typeof client === 'string' ? client : undefined);

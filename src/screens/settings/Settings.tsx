@@ -457,6 +457,7 @@ function Appearance({ lcu, themes, onEdit }: { lcu: Lcu; themes: ThemeEngine; on
           </div>
         </section>
       ))}
+      <AccentSection />
       <section class="rlc-st-card">
         <Row name={t('homeBareSetting')} desc={t('homeBareDesc')}>
           <Switch label={t('homeBareSetting')} checked={prefs.value.homeBare} onChange={(homeBare) => setPrefs({ homeBare })} />
@@ -483,6 +484,26 @@ function Appearance({ lcu, themes, onEdit }: { lcu: Lcu; themes: ThemeEngine; on
         />
       ) : null}
     </div>
+  );
+}
+
+const ACCENTS: Array<[string, TextKey]> = [['', 'accGold'], ['#e3a9a0', 'accRoseGold'], ['#f490c4', 'accPink'], ['#b89cf0', 'accLavender'], ['#7fc4f0', 'accBlue']];
+
+/** Cor de destaque: algumas prontas e um campo para qualquer #rrggbb (o seletor nativo não abre no client). */
+function AccentSection() {
+  const accent = prefs.value.accent;
+  const [hex, setHex] = useState(accent);
+  return (
+    <section class="rlc-st-card">
+      <Row name={t('accName')} desc={t('accDesc')}>
+        <div class="rlc-accents">
+          {ACCENTS.map(([value, name]) => (
+            <button type="button" key={name} class="rlc-accent" title={t(name)} aria-label={t(name)} aria-pressed={accent === value} data-accent={value || 'gold'} style={value ? { background: value } : undefined} onClick={() => { setHex(value); setPrefs({ accent: value }); }} />
+          ))}
+          <input class="rlc-input rlc-accent-hex" aria-label={t('accCustom')} placeholder="#rrggbb" maxLength={7} value={hex} onInput={(e) => { const v = e.currentTarget.value.trim(); setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) setPrefs({ accent: v.toLowerCase() }); }} />
+        </div>
+      </Row>
+    </section>
   );
 }
 

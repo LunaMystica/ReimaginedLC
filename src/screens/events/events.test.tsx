@@ -112,7 +112,7 @@ test('trilha: três estados (resgatado, resgatável, bloqueado por passe ou nív
   expect(cell(2, 'free').title).toContain('Disponível no nível 3');
   expect(cells[0]!.querySelector('[data-row="premium"]')!.getAttribute('data-empty')).toBe('true');
   expect(root.querySelector<HTMLElement>('.rlc-ev-bg')!.style.backgroundImage).toContain('/bg/cap1.png');
-  expect(root.querySelector('.rlc-ev-head')!.textContent).toContain('termina em 5 dias');
+  expect(root.querySelector('.rlc-ev-head')!.textContent).toContain('Termina em 5 dias');
 });
 
 test('nível escolhido aparece grande à esquerda com tipo, descrição e estado', async () => {

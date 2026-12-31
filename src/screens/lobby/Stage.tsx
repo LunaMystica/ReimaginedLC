@@ -7,6 +7,8 @@ import { Rank } from '../../ui/Rank';
 import { useDecoded } from '../../ui/useDecoded';
 import { useInviteName } from './Invites';
 import { PositionIcons } from './Positions';
+import { getJson } from '../profile/data';
+import { profileIcon } from '../social/FriendCard';
 
 export type Participant = LolLobbyLobbyParticipantDto;
 
@@ -50,6 +52,7 @@ interface ColumnProps {
 export function Column({ member, profile, name, splash: splashOf, isLocal = false, showPositions = false, scarce, forceScarce, primaryOnly, label, editPositions = false, rankQueue = null, menu, empty, slots, searching = false }: ColumnProps) {
   const splash = useDecoded(useSplash(member, profile, splashOf));
   const resolved = useName(member, name);
+  const title = useTitle(member);
   if (!member) {
     return (
       <div class="rlc-col" data-empty="true">
@@ -59,10 +62,17 @@ export function Column({ member, profile, name, splash: splashOf, isLocal = fals
   }
   const body = (
     <>
+      {!member.isBot && member.summonerIconId ? (
+        <span class="rlc-col-icon">
+          <img src={profileIcon(member.summonerIconId)} alt="" />
+          {member.summonerLevel ? <small>{member.summonerLevel}</small> : null}
+        </span>
+      ) : null}
       <span class="rlc-col-name">
         <span class="rlc-col-nick">{label ?? resolved}</span>
         {member.isLeader ? <span class="rlc-col-leader" title={t('leaderMark')} aria-label={t('leaderMark')}> ★</span> : null}
       </span>
+      {title ? <span class="rlc-col-title">{title}</span> : null}
       {showPositions ? <PositionIcons first={member.firstPositionPreference} second={member.secondPositionPreference} editable={editPositions} scarce={scarce} force={forceScarce} primaryOnly={primaryOnly} /> : null}
       {member.isBot ? null : <Rank puuid={member.puuid} queue={rankQueue} />}
       {slots}
@@ -84,6 +94,20 @@ export function Column({ member, profile, name, splash: splashOf, isLocal = fals
       {menu}
     </div>
   );
+}
+
+/** Título de desafio do membro. */
+function useTitle(member: Participant | null): string {
+  const [title, setTitle] = useState('');
+  const puuid = member && !member.isBot ? member.puuid : null;
+  useEffect(() => {
+    setTitle('');
+    if (!puuid) return;
+    let live = true;
+    void getJson<{ title?: { name?: string } }>(`/lol-challenges/v1/summary-player-data/player/${encodeURIComponent(puuid)}`).then((s) => live && setTitle(s?.title?.name ?? ''));
+    return () => void (live = false);
+  }, [puuid]);
+  return title;
 }
 
 /** Vaga de quem foi convidado e ainda não respondeu: o nome e "Convite enviado". */

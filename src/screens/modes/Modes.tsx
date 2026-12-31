@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { getJson } from '../profile/data';
+import { useLayoutEffect, useRef, useState, useEffect } from 'preact/hooks';
 import { t, type TextKey } from '../../i18n';
 import { request } from '../../lcu/request';
 import type { LolGameQueuesQueue } from '../../lcu/types';
@@ -33,6 +34,26 @@ export function useDrawerClose(sheet: { current: HTMLElement | null }, onClose: 
     const anim = el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(100%)', opacity: 0.4 }], { duration: 280, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
     anim.onfinish = onClose;
   };
+}
+
+interface MapArt {
+  id: number;
+  gameMode: string;
+  assets?: Record<string, string>;
+}
+
+/** Ícone de modo do próprio client; sem ele (ou se a imagem falhar), o emblema em traço. */
+function MapIcon({ id, queue, active }: { id: ModeGroupId; queue?: LolGameQueuesQueue; active: boolean }) {
+  const [maps, setMaps] = useState<MapArt[]>([]);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void getJson<MapArt[]>('/lol-maps/v2/maps').then((l) => live && setMaps(l ?? []));
+    return () => void (live = false);
+  }, []);
+  const map = id === 'other' ? undefined : maps.find((m) => m.id === queue?.mapId && m.gameMode === queue?.gameMode);
+  const src = map?.assets?.[active ? 'game-select-icon-active' : 'game-select-icon-default'];
+  return src && !failed ? <img class="rlc-emblem rlc-mode-art" src={`/${src}`} alt="" onError={() => setFailed(true)} /> : <ModeEmblem id={id} />;
 }
 
 /**
@@ -85,7 +106,7 @@ export function Modes({ queues, current, onClose, onCustom }: { queues: LolGameQ
         {hl ? <span class="rlc-mode-hl" aria-hidden="true" style={{ left: `${hl.left}px`, width: `${hl.width}px` }} /> : null}
         {groups.map((g) => (
           <button type="button" key={g.id} class="rlc-mode-card" data-group={g.id} aria-pressed={g.id === group} onClick={() => pickGroup(g.id)}>
-            <ModeEmblem key={g.id === group ? `on-${picks}` : g.id} id={g.id} />
+            <MapIcon key={g.id === group ? `on-${picks}` : g.id} id={g.id} queue={g.queues[0]} active={g.id === group} />
             {TEAM_SIZE[g.id] ? <small class="rlc-mode-size">{TEAM_SIZE[g.id]}</small> : null}
             <span class="rlc-mode-name">{t(LABEL[g.id])}</span>
           </button>

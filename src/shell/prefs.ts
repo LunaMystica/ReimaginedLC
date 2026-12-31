@@ -51,6 +51,8 @@ export interface Prefs {
   homeBare: boolean;
   /** Barras laterais (trilho e amigos) bem transparentes, deixando o plano de fundo aparecer. */
   sidebarGlass: boolean;
+  /** Cor de destaque (#rrggbb); vazio é o dourado. */
+  accent: string;
   /** Mapa 3D animado do Summoner's Rift na seleção de campeões; desligado, a arte do client (o mapa de antes). */
   riftMap: boolean;
   /** Plugin de papéis de parede (Wallpaper Engine e pasta do usuário, pelo auxiliar de fundos). Desligado, nada consulta o auxiliar. */
@@ -90,6 +92,7 @@ export const DEFAULT_PREFS: Prefs = {
   nameReveal: true,
   homeBare: false,
   sidebarGlass: false,
+  accent: '',
   riftMap: true,
   wallpapers: false,
   fullscreen: false,
@@ -129,6 +132,7 @@ export function sanitizePrefs(v: unknown): Prefs {
     dodge: bool(o.dodge, DEFAULT_PREFS.dodge),
     nameReveal: bool(o.nameReveal, DEFAULT_PREFS.nameReveal),
     homeBare: bool(o.homeBare, DEFAULT_PREFS.homeBare),
+    accent: typeof o.accent === 'string' && /^#[0-9a-f]{6}$/i.test(o.accent) ? o.accent.toLowerCase() : '',
     sidebarGlass: bool(o.sidebarGlass, DEFAULT_PREFS.sidebarGlass),
     riftMap: bool(o.riftMap, DEFAULT_PREFS.riftMap),
     wallpapers: bool(o.wallpapers, DEFAULT_PREFS.wallpapers),

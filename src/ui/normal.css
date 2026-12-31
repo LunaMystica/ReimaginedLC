@@ -1,0 +1,244 @@
+/* ReimaginedLC, closer to the stock League client */
+
+/* 1. Palette, fonts, corners. !important beats the theme's inline variables. */
+#rlc-root {
+  --rlc-color-bg: #010a13 !important;
+  --rlc-color-surface: rgba(1, 10, 19, 0.88) !important;
+  --rlc-color-border: rgba(var(--my-accent-rgb, 200, 170, 110), 0.3) !important;
+  --rlc-color-text: #f0e6d2 !important;
+  --rlc-color-textMuted: #a09b8c !important;
+  --rlc-color-accent: var(--my-accent, #c8aa6e) !important;
+  --rlc-color-onAccent: #010a13 !important;
+  --rlc-color-bar: rgba(1, 10, 19, 0.94) !important;
+  --rlc-color-glassTop: rgba(1, 10, 19, 0.9) !important;
+  --rlc-color-glassBottom: rgba(1, 10, 19, 0.97) !important;
+  --rlc-color-glassCard: rgba(30, 35, 40, 0.7) !important;
+  --rlc-color-glassCardHover: rgba(var(--my-accent-rgb, 200, 170, 110), 0.16) !important;
+  --rlc-radius-sm: 2px !important;
+  --rlc-radius-md: 2px !important;
+  --rlc-radius-pill: 2px !important;
+  --rlc-blur-surface: 0px !important;
+  --rlc-font-display: "LoL Display", "Beaufort for LOL", Georgia, serif !important;
+  --rlc-font-body: "LoL Body", Spiegel, "Segoe UI", Arial, sans-serif !important;
+}
+
+/* 2. Calm fade instead of the diagonal wipe */
+#rlc-root[data-transition] .rlc-app { animation-name: rlc-fade; }
+
+/* 3. Side rail becomes the top navigation bar */
+#rlc-root .rlc-app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#rlc-root .rlc-app .rlc-screen { grid-column: 1; grid-row: 2; min-height: 0; }
+#rlc-root .rlc-app .rlc-rc { grid-column: 2; grid-row: 1 / 3; }
+#rlc-root .rlc-app .rlc-rail {
+  grid-column: 1;
+  grid-row: 1;
+  z-index: 6;
+  flex-direction: row;
+  width: auto;
+  height: 64px;
+  padding: 0 180px 0 12px; /* right side stays free for the window buttons */
+  gap: 0;
+  border-right: 0;
+  border-bottom: 1px solid rgba(var(--my-accent-rgb, 200, 170, 110), 0.55);
+  background: var(--rlc-color-bg);
+}
+#rlc-root .rlc-app .rlc-rail-item {
+  width: auto;
+  min-width: 44px;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  font-family: var(--rlc-font-display);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#rlc-root .rlc-app .rlc-rail-item svg { display: none; }
+#rlc-root .rlc-app .rlc-rail-item::after { content: attr(aria-label); }
+#rlc-root .rlc-app .rlc-rail-item:hover { color: var(--rlc-color-text); }
+#rlc-root .rlc-app .rlc-rail-item[aria-current="page"] {
+  border-bottom-color: var(--rlc-color-accent);
+  background: transparent;
+  color: var(--rlc-color-text);
+}
+#rlc-root .rlc-app .rlc-rail-item:focus-visible { outline-offset: -4px; }
+#rlc-root .rlc-app .rlc-rail-dot { top: 18px; }
+
+/* Champion select hides the navigation, like the stock client */
+#rlc-root .rlc-app[data-screen="champselect"] .rlc-rail { display: none; }
+
+/* Panels that were positioned around the old side rail */
+#rlc-root .rlc-app .rlc-veil.rlc-modes { inset: 64px var(--rlc-social-w) 0 0; border-radius: 0; }
+#rlc-root .rlc-app .rlc-ctx,
+#rlc-root .rlc-app[data-screen="champselect"] .rlc-ctx { left: 16px; }
+
+/* 4. Stock style primary button: dark fill, teal frame */
+#rlc-root .rlc-button[data-variant="primary"] {
+  border: 2px solid #0ac8b9;
+  background: linear-gradient(180deg, #1e2328, #0a323c);
+  box-shadow: 0 0 10px rgba(10, 200, 185, 0.25);
+  color: #cdfafa;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  outline-color: transparent;
+}
+#rlc-root .rlc-button[data-variant="primary"]:hover:not(:disabled) {
+  background: linear-gradient(180deg, #1e2328, #005a82);
+  box-shadow: 0 0 16px rgba(10, 200, 185, 0.55);
+}
+#rlc-root .rlc-button[data-variant="primary"]:disabled {
+  border-color: #5c5b57;
+  background: #1e2328;
+  color: #a09b8c;
+}
+
+/* 5. Icons only when the labels would not fit */
+@media (max-width: 1199px) {
+  #rlc-root .rlc-app .rlc-rail-item svg { display: block; }
+  #rlc-root .rlc-app .rlc-rail-item::after { content: none; }
+}
+@media (max-width: 1439px) {
+  #rlc-root .rlc-app[data-social="pinned"] .rlc-rail-item svg { display: block; }
+  #rlc-root .rlc-app[data-social="pinned"] .rlc-rail-item::after { content: none; }
+}
+
+/* 6. Clash hidden (label follows the client language, "Clash" in English and German) */
+#rlc-root .rlc-app .rlc-rail-item[aria-label="Clash"] { display: none; }
+
+/* 7. Lobby: icon, level and title (needs the patched build) */
+#rlc-root .rlc-col-icon { display: flex; flex-direction: column; align-items: center; }
+#rlc-root .rlc-col-icon img { width: 88px; height: 88px; border: 3px solid var(--rlc-color-accent); border-radius: 50%; }
+#rlc-root .rlc-col-icon small { margin-top: -10px; position: relative; padding: 0 10px; border: 1px solid rgba(var(--my-accent-rgb, 200, 170, 110), 0.55); background: var(--rlc-color-bg); color: var(--rlc-color-text); font-size: 12px; text-shadow: none; }
+#rlc-root .rlc-col-title { color: var(--rlc-color-text); font-size: 13px; }
+#rlc-root .rlc-arena .rlc-col-icon, #rlc-root .rlc-arena .rlc-col-title { display: none; }
+
+/* 8. Profile: Overview and Match History are one page (needs the patched build) */
+#rlc-root .rlc-app .rlc-profile[data-sheet] .rlc-pf-customize { display: inline-flex; top: 20px; right: 40px; bottom: auto; }
+
+/* 9. Play screen: large mode art, queue buttons, everything centred */
+#rlc-root .rlc-app .rlc-veil.rlc-modes { align-items: center; justify-content: center; gap: 4vh; border: 0; background: radial-gradient(120% 90% at 50% 0%, #0a1c2b 0%, #010a13 70%); backdrop-filter: none; box-shadow: none; }
+#rlc-root .rlc-modes h2 { margin: 0; font-size: 22px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rlc-color-accent); }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-cards { flex: none; align-self: stretch; justify-content: center; flex-wrap: wrap; height: auto; min-height: 0; margin: 0; gap: 2vw; }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-hl { display: none; }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-card { flex: 0 0 clamp(150px, 14vw, 210px); justify-content: flex-start; padding: 12px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-card::before { content: none; }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-card .rlc-emblem { width: clamp(100px, 10vw, 156px); height: clamp(100px, 10vw, 156px); margin: 0 0 16px; padding: 0; border: 0; background: transparent; object-fit: contain; transform: none; color: var(--rlc-color-accent); opacity: 0.65; }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-card:hover .rlc-emblem { opacity: 1; }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-card[aria-pressed="true"] { border-bottom-color: var(--rlc-color-accent); background: linear-gradient(0deg, rgba(var(--my-accent-rgb, 200, 170, 110), 0.14), transparent 75%); }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-card[aria-pressed="true"] .rlc-emblem { opacity: 1; filter: drop-shadow(0 0 14px rgba(var(--my-accent-rgb, 200, 170, 110), 0.55)); }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-name { margin: 0; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; }
+#rlc-root .rlc-app .rlc-modes .rlc-mode-size { order: 1; }
+#rlc-root .rlc-app .rlc-modes .rlc-queue-groups { flex: none; align-self: center; justify-content: center; align-items: flex-start; gap: 40px; min-height: 0; margin: 0; padding: 0; }
+#rlc-root .rlc-queue-group .rlc-queue-chips { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#rlc-root .rlc-queue-cat { color: var(--rlc-color-accent); text-transform: uppercase; letter-spacing: 0.1em; text-align: center; }
+#rlc-root .rlc-queue-chip { min-width: 180px; padding: 10px 20px; border: 1px solid var(--rlc-color-border); border-radius: 2px; background: rgba(30, 35, 40, 0.6); color: var(--rlc-color-textMuted); }
+#rlc-root .rlc-queue-chip:hover { color: var(--rlc-color-text); border-color: var(--rlc-color-accent); }
+#rlc-root .rlc-queue-chip[aria-pressed="true"] { border-color: var(--rlc-color-accent); background: rgba(var(--my-accent-rgb, 200, 170, 110), 0.18); color: var(--rlc-color-text); }
+#rlc-root .rlc-modes .rlc-modes-actions { flex: none; align-self: stretch; justify-content: center; margin: 2vh 0 0; }
+#rlc-root .rlc-modes .rlc-modes-summary { display: none; }
+#rlc-root .rlc-modes-actions .rlc-button[data-variant="primary"] { min-width: 220px; }
+
+/* 10. Events: flatter pass page, bigger reward track */
+#rlc-root .rlc-events > .rlc-ev-tabs { padding-top: 6px; }
+#rlc-root .rlc-ev-head .rlc-ev-muted { display: block; color: var(--rlc-color-accent); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+#rlc-root .rlc-ev-head h2 { letter-spacing: 0.04em; text-transform: uppercase; }
+#rlc-root .rlc-ev-claimbar { padding: 0; gap: 16px; border: 0; background: transparent; }
+#rlc-root .rlc-ev-sel-main img { width: 160px; height: 160px; border: 1px solid rgba(var(--my-accent-rgb, 200, 170, 110), 0.55); background: rgba(1, 10, 19, 0.7); }
+#rlc-root .rlc-ev-missions { background: rgba(1, 10, 19, 0.85); border-top: 2px solid rgba(var(--my-accent-rgb, 200, 170, 110), 0.55); backdrop-filter: none; }
+#rlc-root .rlc-ev-mission { background: transparent; border-bottom: 1px solid var(--rlc-color-border); }
+#rlc-root .rlc-ev-track { padding: 12px 0; border-top: 1px solid var(--rlc-color-border); }
+#rlc-root .rlc-ev-lvl[data-current="true"] i { background: var(--rlc-color-accent); color: var(--rlc-color-onAccent); }
+#rlc-root .rlc-ev-rw { background: rgba(1, 10, 19, 0.85); }
+#rlc-root .rlc-ev-rw[data-row="premium"] { border-color: rgba(var(--my-accent-rgb, 200, 170, 110), 0.55); background: linear-gradient(180deg, #1e2328, #010a13); }
+#rlc-root .rlc-ev-rw[aria-pressed="true"] { outline-color: var(--rlc-color-accent); }
+#rlc-root .rlc-ev-xp i { background: #0ac8b9; }
+@media (min-height: 850px) {
+  #rlc-root .rlc-ev-rows, #rlc-root .rlc-ev-lvl { grid-template-rows: 18px 96px 96px; }
+  #rlc-root .rlc-ev-rw { height: 96px; }
+}
+
+/* 11. Champion select: square stock-style frames, gold timer */
+#rlc-root .rlc-cs-cell { border-radius: 2px; border-color: rgba(var(--my-accent-rgb, 200, 170, 110), 0.3); }
+#rlc-root .rlc-cs-cell > .rlc-cs-ic,
+#rlc-root .rlc-cs-cell > .rlc-cs-intent { border-radius: 50%; }
+#rlc-root .rlc-cs-timebar { width: 420px; border-radius: 0; }
+#rlc-root .rlc-cs-timebar i { background: var(--rlc-color-accent); }
+#rlc-root .rlc-cs-champ-name { font-size: clamp(30px, 3vw, 46px); }
+#rlc-root .rlc-cs-drawer { border-color: rgba(var(--my-accent-rgb, 200, 170, 110), 0.3); border-top: 2px solid rgba(var(--my-accent-rgb, 200, 170, 110), 0.55); }
+#rlc-root .rlc-cs-champ { border-color: rgba(var(--my-accent-rgb, 200, 170, 110), 0.3); border-radius: 0; }
+#rlc-root .rlc-cs-champ:hover,
+#rlc-root .rlc-cs-champ[aria-pressed="true"] { border-color: var(--rlc-color-accent); }
+#rlc-root .rlc-cs-card-back,
+#rlc-root .rlc-cs-card-front { border: 2px solid rgba(var(--my-accent-rgb, 200, 170, 110), 0.55); border-radius: 2px; }
+#rlc-root .rlc-cs-card[data-up]:hover:not(:disabled) .rlc-cs-card-front { border-color: var(--rlc-color-accent); }
+#rlc-root .rlc-cs-bench-slot { border: 1px solid rgba(var(--my-accent-rgb, 200, 170, 110), 0.3); border-radius: 0; }
+#rlc-root .rlc-cs-flow-nav,
+#rlc-root .rlc-cs-drawer-close { border-color: rgba(var(--my-accent-rgb, 200, 170, 110), 0.55); }
+#rlc-root .rlc-cs-bar { border-width: 1px 0 0; border-color: rgba(var(--my-accent-rgb, 200, 170, 110), 0.55); background: transparent; }
+#rlc-root .rlc-cs-bar .rlc-button[data-variant="danger"] { border-color: transparent; background: transparent; box-shadow: none; font-size: 12px; }
+#rlc-root .rlc-cs-bar .rlc-button[data-variant="danger"]:hover:not(:disabled) { background: var(--rlc-color-danger, #c8364a); color: var(--rlc-color-onDanger, #fff); }
+#rlc-root .rlc-button.rlc-cs-lock { min-width: 220px; }
+
+/* 12. Full teams: compact rows, and the chat no longer covers teammates */
+#rlc-root .rlc-champselect .rlc-cs-cell {
+  max-height: 112px;
+  min-height: 56px;
+  padding: 6px 12px;
+  border-color: transparent;
+  border-bottom-color: rgba(var(--my-accent-rgb, 200, 170, 110), 0.3);
+  background: linear-gradient(90deg, rgba(30, 35, 40, 0.65), rgba(30, 35, 40, 0));
+}
+#rlc-root .rlc-champselect .rlc-cs-side[data-side="theirs"] .rlc-cs-cell {
+  background: linear-gradient(270deg, rgba(30, 35, 40, 0.65), rgba(30, 35, 40, 0));
+}
+#rlc-root .rlc-champselect .rlc-cs-cell::after { border-width: 1px; box-shadow: none; }
+#rlc-root .rlc-champselect .rlc-cs-cell[data-active="true"]::after { animation: none; }
+#rlc-root .rlc-champselect .rlc-cs-name { font-size: 14px; }
+@media (min-height: 800px) {
+  #rlc-root .rlc-champselect .rlc-cs-side[data-side="mine"] { padding-bottom: 276px; }
+}
+@media (max-height: 799px) {
+  #rlc-root .rlc-champselect .rlc-cs-side[data-side="mine"] { padding-bottom: 204px; }
+  #rlc-root .rlc-app[data-screen="champselect"] .rlc-ctx[data-open="true"] { height: 180px; }
+}
+
+/* 13. Accent everywhere */
+#rlc-root { --rlc-color-highlight: var(--my-accent, #c8aa6e) !important; }
+#rlc-root .rlc-champselect { --cs-gold: var(--my-accent, #c8aa6e) !important; }
+
+/* 14. Accent swatches */
+#rlc-root .rlc-accents { display: flex; align-items: center; gap: 10px; }
+#rlc-root .rlc-accent { width: 28px; height: 28px; border: 2px solid transparent; border-radius: 50%; background: #c8aa6e; cursor: pointer; }
+#rlc-root .rlc-accent[aria-pressed="true"] { border-color: var(--rlc-color-text); }
+#rlc-root .rlc-accent-hex { width: 110px; }
+
+/* 15. Live game */
+#rlc-root .rlc-live { height: 100%; overflow-y: auto; padding: 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+#rlc-root .rlc-live h2 { margin: 0; }
+#rlc-root .rlc-live-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+#rlc-root .rlc-live-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
+#rlc-root .rlc-live-team { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#rlc-root .rlc-live-team h3 { margin: 0; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rlc-color-accent); }
+#rlc-root .rlc-live-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px; border: 1px solid var(--rlc-color-border); background: var(--rlc-color-surface); }
+#rlc-root .rlc-live-row > img { width: 48px; height: 48px; border-radius: 50%; }
+#rlc-root .rlc-live-who, #rlc-root .rlc-live-form { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 12px; }
+#rlc-root .rlc-live-who strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#rlc-root .rlc-live-form { text-align: right; color: var(--rlc-color-textMuted); }
+#rlc-root .rlc-live-search { display: flex; gap: 8px; }
+
+/* 16. Full teams: icon left, spells right, text between them (no overlap) */
+#rlc-root .rlc-champselect:not([data-arena]) .rlc-cs-cell { align-items: center; padding: 3px 38px 3px 54px; }
+#rlc-root .rlc-champselect:not([data-arena]) .rlc-cs-cell > .rlc-cs-ic,
+#rlc-root .rlc-champselect:not([data-arena]) .rlc-cs-cell > .rlc-cs-pos { top: 50%; left: 10px; width: 36px; height: 36px; margin-top: -18px; }
+#rlc-root .rlc-champselect:not([data-arena]) .rlc-cs-cell > .rlc-cs-sub { top: 50%; right: 10px; flex-direction: column; margin-top: -20px; }
+#rlc-root .rlc-champselect:not([data-arena]) .rlc-cs-meta { flex: 1; gap: 0; line-height: 1.2; }
+#rlc-root .rlc-champselect:not([data-arena]) .rlc-cs-stats { gap: 6px; }
+#rlc-root .rlc-champselect:not([data-arena]) .rlc-cs-status { font-size: 14px; }
+#rlc-root .rlc-champselect:not([data-arena]) .rlc-cs-cell > .rlc-cs-intent { right: 36px; bottom: 4px; width: 30px; height: 30px; }

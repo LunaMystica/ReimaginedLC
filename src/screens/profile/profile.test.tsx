@@ -91,11 +91,10 @@ test('vitrine: nome grande e uma linha com elo, nível e taxa de vitórias', asy
   expect(rank.querySelector('img')!.getAttribute('src')).toContain('ranked-mini-crests/gold.svg');
   expect(rank.textContent).toBe('• Ouro II 48 PdL');
   expect(root.querySelector('.rlc-pf-line > span:last-child')!.textContent).toBe('nível 312 · 54% de vitórias');
-  // Sem o estandarte pendurado (elo passado/evento): só o brasão; e nada do histórico até clicar na aba.
+  // Sem o estandarte pendurado (elo passado/evento): só o brasão; o histórico já vem aberto.
   expect(root.querySelector('.rlc-pf-banner')).toBeNull();
   expect(root.querySelector('.rlc-pf-crest .rlc-pf-icon')).not.toBeNull();
-  expect(root.querySelector('.rlc-pf-sheet')).toBeNull();
-  expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('/matches'))).toBe(false);
+  expect(root.querySelector('.rlc-pf-sheet')).not.toBeNull();
 });
 
 const openHistory = async () => {
@@ -148,25 +147,18 @@ test('histórico: o quadro sobe com o feed por dia e a coluna de elo, rotas e KD
   expect(sheet.textContent).toContain('média 9,5');
 });
 
-test('histórico: Esc, clicar na aba de novo ou trocar de aba descem o quadro', async () => {
+test('histórico é a tela inicial do perfil: Esc e clicar na aba de novo não o fecham', async () => {
   mount();
   await settle();
-  await openHistory();
   esc();
-  expect(root.querySelector('.rlc-pf-sheet')).toBeNull();
-  expect(root.querySelector('.rlc-profile')!.getAttribute('data-tab')).toBe('summary');
-  await openHistory();
   act(() => tab('Histórico').click());
-  expect(root.querySelector('.rlc-pf-sheet')).toBeNull();
-  await openHistory();
+  expect(root.querySelector('.rlc-pf-sheet')).not.toBeNull();
+  expect(root.querySelector('.rlc-profile')!.getAttribute('data-tab')).toBe('history');
   act(() => tab('Ranqueadas').click());
-  // Ranqueadas sobe no mesmo quadro, abaixo do nome, como o histórico.
+  await settle();
   const sheet = root.querySelector('.rlc-pf-sheet')!;
   expect(sheet.getAttribute('aria-label')).toBe('Ranqueadas');
   expect(sheet.querySelectorAll('.rlc-rk-card')).toHaveLength(4);
-  expect(root.querySelector('.rlc-pf-showcase .rlc-pf-name')).not.toBeNull();
-  esc();
-  expect(root.querySelector('.rlc-pf-sheet')).toBeNull();
 });
 
 // A LCU ignora begIndex/endIndex e sempre manda as ~20 últimas: uma busca só, sem "carregar mais".

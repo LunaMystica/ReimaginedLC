@@ -63,7 +63,7 @@ test('uma coluna por vaga: membros com nome e posições, vagas vazias com convi
 
 test('nome com markup aparece como texto', () => {
   mount(withSignals({ lobby: ready(lobby([leader({ summonerName: '<img src=x>' })])) }));
-  expect(root.querySelector('img:not(.rlc-pos img)')).toBeNull();
+  expect(root.querySelector('img:not(.rlc-pos img):not(.rlc-col-icon img)')).toBeNull();
   expect(root.textContent).toContain('<img src=x>');
 });
 

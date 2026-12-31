@@ -46,6 +46,8 @@ import { useSound } from './sound';
 import { WindowBar } from './WindowBar';
 import { bootStatus, hideBoot } from './boot';
 import { exposeShell } from './devhook';
+import { LiveGame, usePrefetchLive } from '../screens/live/LiveGame';
+import { hasSona, openSona } from './sona';
 
 /** Item do trilho para as telas do fluxo da partida. */
 // Telas fora da abertura: chunks sob demanda, resolvidos relativos ao index.js (import.meta.url).
@@ -85,9 +87,9 @@ interface Screens {
 }
 
 /** Telas livres do trilho, abertas fora do fluxo de partida. */
-export type View = 'profile' | 'collection' | 'loot' | 'events' | 'clash' | 'store' | 'settings';
+export type View = 'profile' | 'collection' | 'loot' | 'events' | 'clash' | 'store' | 'live' | 'settings';
 type Views = Partial<Record<View, (props: { lcu: Lcu }) => JSX.Element>>;
-const VIEW_LABEL: Record<View, TextKey> = { profile: 'navProfile', collection: 'navCollection', loot: 'colLoot', events: 'navEvents', clash: 'navClash', store: 'navStore', settings: 'navSettings' };
+const VIEW_LABEL: Record<View, TextKey> = { profile: 'navProfile', collection: 'navCollection', loot: 'colLoot', events: 'navEvents', clash: 'navClash', store: 'navStore', live: 'navLive', settings: 'navSettings' };
 
 interface Props {
   root: HTMLElement;
@@ -141,9 +143,15 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
   // Telas livres fora do fluxo de partida (e no fim de jogo: o Início volta ao placar); na seleção e em jogo, a fase manda.
   const free = screen === 'home' || screen === 'lobby' || screen === 'postgame';
   useEffect(() => {
-    if (!free) setView(null);
-  }, [free]);
-  const shownView = free ? view : null;
+    if (!free) setView((v) => (v === 'live' && screen === 'ingame' ? v : null));
+  }, [free, screen]);
+  usePrefetchLive(lcu);
+  // Acabou a partida: a tela ao vivo sai da frente do placar.
+  useEffect(() => {
+    if (screen !== 'ingame') setView((v) => (v === 'live' ? null : v));
+  }, [screen]);
+  // A partida ao vivo também abre durante o jogo.
+  const shownView = free || (view === 'live' && screen === 'ingame') ? view : null;
   // Perfil pedido de fora (placar, histórico): abre como o "Ver perfil" do amigo.
   const asked = profileRequest.value;
   useEffect(() => {
@@ -330,13 +338,15 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
         <div class="rlc-bg-dim" />
         <Rail
           // Qualquer item do trilho fecha o painel aberto por cima (modos, salas).
+          // Com o painel de modos aberto só "Jogar" fica marcado.
           items={withPanelClose([
             // Início e Lobby seguem a fase do gameflow; Perfil, Coleção e Configurações abrem por cima dela, fora da partida.
             { id: 'home', label: t('home'), active: page === 'home' && !shownView && panel !== 'modes', onSelect: () => (setView(null), setAtHome(true)) },
             // Jogar sempre à mão fora da partida (o Início só com o fundo esconde o botão grande): abre a escolha de modo.
             ...(screen === 'home' || screen === 'lobby' ? [{ id: 'play', label: t('play'), active: panel === 'modes', onSelect: () => setPanel(panel === 'modes' ? null : 'modes') }] : []),
             ...(lcu.lobby.value.data ? [{ id: 'lobby', label: t('lobby'), active: page === 'lobby' && !shownView, onSelect: () => (setView(null), setAtHome(false)) }] : []),
-            ...(RAIL[screen] ? [{ id: screen, label: t(RAIL[screen]!), active: page === screen && !shownView, onSelect: () => setAtHome(false) }] : []),
+            ...(RAIL[screen] ? [{ id: screen, label: t(RAIL[screen]!), active: page === screen && !shownView, onSelect: () => (setView(null), setAtHome(false)) }] : []),
+            ...(screen === 'ingame' ? [{ id: 'live', label: t('navLive'), active: shownView === 'live', onSelect: () => setView('live') }] : []),
             ...(free
               ? (Object.keys(VIEW_LABEL) as View[]).map((v) => ({
                   id: v,
@@ -351,7 +361,7 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
                   },
                 }))
               : []),
-          ])}
+          ]).map((i) => ({ ...i, active: i.active && (panel !== 'modes' || i.id === 'play') })).flatMap((i) => (i.id === 'settings' && hasSona() ? [{ id: 'sona', label: 'Sona', onSelect: openSona }, i] : [i]))}
         />
         <main class="rlc-screen">
           <ScreenBoundary key={shownView ?? page ?? screen} escalate={screen === 'champselect' && !shownView ? onError : undefined}>
@@ -370,6 +380,8 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
                   ? <Clash lcu={lcu} />
                 : shownView === 'store'
                   ? <Store lcu={lcu} />
+                : shownView === 'live'
+                  ? <LiveGame lcu={lcu} />
                 : shownView === 'settings'
                   ? <Settings key={settingsArea ?? 'start'} lcu={lcu} themes={themes} initialArea={settingsArea} />
                 : <section class="rlc-unknown"><h2>{t(VIEW_LABEL[shownView])}</h2></section>
