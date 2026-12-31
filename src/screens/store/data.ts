@@ -29,6 +29,8 @@ export interface StoreItem {
   splash: string;
   /** Imagem pequena (croma, ícone, sentinela): mostrar inteira em vez de cortar. */
   contain: boolean;
+  /** Croma cuja skin a pessoa possui. */
+  skinOwned?: boolean;
   /** Oferta da Sua Loja: o preço especial só existe na janela da própria Sua Loja. */
   yourShop?: boolean;
 }
@@ -114,6 +116,10 @@ export function buildCatalog(lists: CatalogItem[][], skins: Record<string, SkinM
   const meta = skins ?? {};
   const parent = new Map<number, SkinMeta>();
   for (const s of Object.values(meta)) for (const c of s.chromas ?? []) parent.set(c.id, s);
+  // Pelo catálogo cru: skin possuída que não está à venda (espólio, evento) também conta.
+  const owned = new Set(lists.flat().filter((i) => i.owned && (i.inventoryType === 'CHAMPION' || i.inventoryType === 'CHAMPION_SKIN')).map((i) => keyOf(i.inventoryType, i.itemId)));
+  // Cromas da skin base valem para quem tem o campeão.
+  const skinOwned = (id: number | undefined) => !!id && (id % 1000 === 0 ? owned.has(keyOf('CHAMPION', id / 1000)) : owned.has(keyOf('CHAMPION_SKIN', id)));
   const onSale = new Map(sales.map((s) => [keyOf(s.item.inventoryType, s.item.itemId), s.sale]));
   const out: StoreItem[] = [];
   for (const it of lists.flat()) {
@@ -146,6 +152,7 @@ export function buildCatalog(lists: CatalogItem[][], skins: Record<string, SkinM
       portrait: small ? (it.imagePath ?? '') : (skin?.loadScreenPath || it.tilePath || it.imagePath || ''),
       splash: skin?.splashPath || it.imagePath || '',
       contain: small,
+      skinOwned: kind === 'chroma' && skinOwned(skin?.id),
     });
   }
   return out;
@@ -230,11 +237,13 @@ export interface Filters {
   /** Desligado (padrão): a loja esconde o que a pessoa já possui. */
   showOwned: boolean;
   champOwned: boolean;
+  /** Só cromas de skins que a pessoa já tem; vale no lugar do filtro de tipo. */
+  skinOwned: boolean;
   /** Só o que se compra com Essência Azul; a ordem por preço passa a usar ela. */
   beOnly: boolean;
   sort: Sort;
 }
-export const NO_FILTERS: Filters = { q: '', kinds: [], rarities: [], band: null, sale: false, showOwned: false, champOwned: false, beOnly: false, sort: 'recent' };
+export const NO_FILTERS: Filters = { q: '', kinds: [], rarities: [], band: null, sale: false, showOwned: false, champOwned: false, skinOwned: false, beOnly: false, sort: 'recent' };
 
 export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -243,7 +252,7 @@ export function applyFilters(items: StoreItem[], f: Filters, ownedChampions: Set
   const band = f.band === null ? null : BANDS[f.band]!;
   const list = items.filter(
     (i) =>
-      (!f.kinds.length || f.kinds.includes(i.kind)) &&
+      (f.skinOwned ? !!i.skinOwned : !f.kinds.length || f.kinds.includes(i.kind)) &&
       (!f.rarities.length || (i.rarity !== null && f.rarities.includes(i.rarity))) &&
       (!band || (i.rp !== null && i.rp >= band[0] && i.rp <= band[1])) &&
       (!f.sale || i.rpFull !== null) &&

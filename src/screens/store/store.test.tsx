@@ -100,6 +100,10 @@ test('catálogo: junta promoção, raridade e arte; croma e item sem preço', ()
   expect(by({ showOwned: true, sort: 'priceAsc' })).toEqual(['Aatrox Justiceiro', 'Ahri do Arcade', 'Ahri K/DA']);
   expect(by({ q: 'aatrox' })).toEqual(['Aatrox Justiceiro']);
   expect(by({ champOwned: true })).toEqual(['Ahri do Arcade']);
+  // "Cromas de skins que possuo" ignora o filtro de tipo e conta skin possuída mesmo sem preço.
+  expect(by({ skinOwned: true })).toEqual([]);
+  const mine = buildCatalog([champs, skinItems.map((i) => (i.itemId === 103015 ? { ...i, owned: true, prices: [] } : i))], skinsJson, sales);
+  expect(applyFilters(mine, { ...NO_FILTERS, kinds: ['skin'], skinOwned: true }, new Set(), new Map()).map((i) => i.itemId)).toEqual([103016]);
 });
 
 test('abas, carteira e Sua Loja só quando ligada', async () => {

@@ -390,6 +390,7 @@ function Catalog({ items, config, ownedChampions, championName, onOpen }: { item
         <Check on={f.sale} onClick={() => set({ sale: !f.sale })} label={t('storeOnlySale')} />
         <Check on={f.showOwned} onClick={() => set({ showOwned: !f.showOwned })} label={t('storeShowOwned')} />
         {config.champ ? <Check on={f.champOwned} onClick={() => set({ champOwned: !f.champOwned })} label={t('storeChampOwned')} /> : null}
+        {config.types.includes('chroma') ? <Check on={f.skinOwned} onClick={() => set({ skinOwned: !f.skinOwned, rarities: [] })} label={t('storeSkinOwned')} /> : null}
       </aside>
       <div class="rlc-sto-main">
         <div class="rlc-sto-tools">

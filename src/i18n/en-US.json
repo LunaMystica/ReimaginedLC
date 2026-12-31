@@ -1346,5 +1346,6 @@
   "stLobbyStyleDesc": "How the lobby looks.",
   "stLobbyMixed": "Mixed",
   "stLobbyCards": "Cards",
-  "stLobbyClassic": "Classic"
+  "stLobbyClassic": "Classic",
+  "storeSkinOwned": "Chromas for owned skins"
 }
