@@ -1,0 +1,29 @@
+name: Upstream check
+
+# Fails (and GitHub emails you) when the original project has commits this fork doesn't have yet.
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git fetch --no-tags https://github.com/kyso1/ReimaginedLC HEAD
+          count=$(git rev-list --count HEAD..FETCH_HEAD)
+          {
+            echo "### $count new upstream commit(s)"
+            git log --format='- %h %s' HEAD..FETCH_HEAD
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$count" -gt 0 ]; then
+            echo "::error::$count new commit(s) in kyso1/ReimaginedLC"
+            exit 1
+          fi
