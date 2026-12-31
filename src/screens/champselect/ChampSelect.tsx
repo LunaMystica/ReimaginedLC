@@ -6,7 +6,7 @@ import { Crossfade } from '../../ui/Crossfade';
 import { useAction } from '../../ui/useAction';
 import { useDecoded } from '../../ui/useDecoded';
 import { ChampionGrid, Drawer, LANES, type Lane } from './Drawer';
-import { Loadout, SkinCarousel, skinOf } from './Loadout';
+import { Loadout, SkinCarousel, skinOf, useRandomSkin } from './Loadout';
 import { RuneEditor, useApplyOnLock, type RecoContext } from './RuneEditor';
 import { Bench, SubsetCards, SwapCards, swapMenu } from './Swaps';
 import { actingCells, allyWants, arenaBanCells, arenaPickOrder, arenaSubteams, arenaTeamSize, banIntents, banPhase, banSlots, BRAVERY, displayedChampion, flatActions, laneOpponent, myTurn, remainingSeconds, selectPhase, unavailable, watching, type Cell, type SelectPhase, type Session } from './logic';
@@ -201,6 +201,7 @@ export function ChampSelect({ lcu }: { lcu: Lcu }) {
         }
       : null;
   useApplyOnLock(lcu, reco, locked, session?.id ?? '');
+  useRandomSkin(lcu.skins.value.data ?? [], local?.championId ?? 0, local?.selectedSkinId ?? 0, locked && !turn && !brave, session?.id ?? '');
 
   if (!session) return <section class="rlc-champselect" />;
 

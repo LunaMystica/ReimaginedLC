@@ -1,8 +1,16 @@
+import type { LolLobbyQuickPlayPresetSlotDto } from '../lcu/types';
 import { signal } from '@preact/signals';
 import { readSetting, writeSetting } from './storage';
 
 /** Estilo do aviso de partida encontrada. */
 export type ReadyStyle = 'iris' | 'curtain' | 'wave' | 'band' | 'card' | 'cinema';
+
+export interface QpPreset {
+  name: string;
+  slots: LolLobbyQuickPlayPresetSlotDto[];
+}
+/** Máximo de montagens salvas do Jogo Rápido. */
+export const MAX_PRESETS = 8;
 
 export interface Prefs {
   /** Transições: completa, reduzida (só esmaecer) ou desligada. */
@@ -67,6 +75,12 @@ export interface Prefs {
   hiddenTabs: string[];
   /** Campeões favoritos, realçados no banco do ARAM. */
   favChamps: number[];
+  /** Skins favoritas (id da skin mãe): vêm na frente nos seletores e têm prioridade no sorteio. */
+  favSkins: number[];
+  /** Sortear uma skin ao escolher o campeão (seleção e Jogo Rápido). */
+  randomSkin: boolean;
+  /** Montagens salvas do Jogo Rápido (as duas vagas). */
+  qpPresets: QpPreset[];
   /** Mapa 3D animado do Summoner's Rift na seleção de campeões; desligado, a arte do client (o mapa de antes). */
   riftMap: boolean;
   /** Plugin de papéis de parede (Wallpaper Engine e pasta do usuário, pelo auxiliar de fundos). Desligado, nada consulta o auxiliar. */
@@ -114,6 +128,9 @@ export const DEFAULT_PREFS: Prefs = {
   skinSize: 160,
   hiddenTabs: [],
   favChamps: [],
+  favSkins: [],
+  randomSkin: false,
+  qpPresets: [],
   riftMap: true,
   wallpapers: false,
   fullscreen: false,
@@ -124,6 +141,11 @@ const KEY = 'rlc.prefs';
 const oneOf = <T extends string>(v: unknown, options: readonly T[], def: T): T => (options.includes(v as T) ? (v as T) : def);
 const bool = (v: unknown, def: boolean): boolean => (typeof v === 'boolean' ? v : def);
 const unit = (v: unknown, def: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : def);
+
+const isPreset = (p: unknown): p is QpPreset => {
+  const x = p as QpPreset | null;
+  return !!x && typeof x.name === 'string' && Array.isArray(x.slots) && x.slots.length > 0 && x.slots.every((s) => !!s && typeof s.championId === 'number' && typeof s.positionPreference === 'string');
+};
 
 export function sanitizePrefs(v: unknown): Prefs {
   const o = typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {};
@@ -161,6 +183,9 @@ export function sanitizePrefs(v: unknown): Prefs {
     lobbyStyle: o.lobbyStyle === 'classic' || o.lobbyStyle === 'cards' ? o.lobbyStyle : 'mixed',
     hiddenTabs: Array.isArray(o.hiddenTabs) ? o.hiddenTabs.filter((x): x is string => typeof x === 'string') : [],
     favChamps: Array.isArray(o.favChamps) ? o.favChamps.filter((x): x is number => typeof x === 'number') : [],
+    favSkins: Array.isArray(o.favSkins) ? o.favSkins.filter((x): x is number => typeof x === 'number') : [],
+    randomSkin: bool(o.randomSkin, DEFAULT_PREFS.randomSkin),
+    qpPresets: Array.isArray(o.qpPresets) ? o.qpPresets.filter(isPreset).slice(0, MAX_PRESETS) : [],
     sidebarGlass: bool(o.sidebarGlass, DEFAULT_PREFS.sidebarGlass),
     riftMap: bool(o.riftMap, DEFAULT_PREFS.riftMap),
     wallpapers: bool(o.wallpapers, DEFAULT_PREFS.wallpapers),
@@ -186,3 +211,22 @@ export function effectiveLocale(pref: Prefs['locale'], client: string | undefine
 
 export const toggleFavChamp = (id: number) =>
   setPrefs({ favChamps: prefs.value.favChamps.includes(id) ? prefs.value.favChamps.filter((x) => x !== id) : [...prefs.value.favChamps, id] });
+
+export const toggleFavSkin = (id: number) =>
+  setPrefs({ favSkins: prefs.value.favSkins.includes(id) ? prefs.value.favSkins.filter((x) => x !== id) : [...prefs.value.favSkins, id] });
+
+/** Favoritas primeiro, o resto na ordem em que veio. */
+export const favouritesFirst = <T extends { id: number }>(skins: T[], favs: number[]): T[] => [...skins].sort((a, b) => Number(favs.includes(b.id)) - Number(favs.includes(a.id)));
+
+/**
+ * Sorteio: entre as favoritas do campeão; sem favorita, entre as não padrão; só há a padrão, ela. `current` sai do
+ * sorteio quando sobra outra, para "sortear de novo" sempre mudar.
+ */
+export function randomSkinId(ids: number[], favs: number[], current = 0, rnd: () => number = Math.random): number | null {
+  const fav = ids.filter((id) => favs.includes(id));
+  const other = ids.filter((id) => id % 1000 !== 0);
+  const pool = fav.length ? fav : other.length ? other : ids;
+  const fresh = pool.filter((id) => id !== current);
+  const list = fresh.length ? fresh : pool;
+  return list[Math.floor(rnd() * list.length)] ?? null;
+}

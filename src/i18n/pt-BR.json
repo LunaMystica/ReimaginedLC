@@ -1382,5 +1382,14 @@
   "qpCancelReady": "Cancelar pronto",
   "qpEdit": "Campeão e skin",
   "qpViewChampion": "Campeão",
-  "qpViewSkin": "Skin"
+  "qpViewSkin": "Skin",
+  "skinFav": "Skin favorita",
+  "skinRandomAuto": "Skin aleatória",
+  "skinRandomHint": "Sorteia uma skin sua ao escolher o campeão (favoritas primeiro)",
+  "skinOn": "ligada",
+  "skinOff": "desligada",
+  "skinRoll": "Sortear",
+  "qpPresets": "Montagens",
+  "qpPresetSave": "Salvar esta",
+  "qpPresetRemove": "Remover montagem"
 }

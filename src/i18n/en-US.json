@@ -1382,5 +1382,14 @@
   "qpCancelReady": "Cancel ready",
   "qpEdit": "Champion & skin",
   "qpViewChampion": "Champion",
-  "qpViewSkin": "Skin"
+  "qpViewSkin": "Skin",
+  "skinFav": "Favourite skin",
+  "skinRandomAuto": "Random skin",
+  "skinRandomHint": "Picks a random owned skin when you choose a champion (favourites first)",
+  "skinOn": "on",
+  "skinOff": "off",
+  "skinRoll": "Roll",
+  "qpPresets": "Presets",
+  "qpPresetSave": "Save this setup",
+  "qpPresetRemove": "Remove preset"
 }

@@ -4,6 +4,8 @@ import type { Spell } from '../../data/gamedata';
 import { request } from '../../lcu/request';
 import type { TeamBuilderDirect_SkinSelectorSkin } from '../../lcu/types';
 import { SkinPreview } from '../../ui/SkinPreview';
+import { RandomSkinControls } from '../../ui/RandomSkinControls';
+import { favouritesFirst, prefs, randomSkinId, toggleFavSkin } from '../../shell/prefs';
 import { useAction } from '../../ui/useAction';
 import { getJson } from '../profile/data';
 import { chooseRoseChroma, chooseRoseSkin, requestRoseMods, roseChoice, roseMods, roseModSelected, selectRoseMod } from '../../plugins/rose';
@@ -32,7 +34,7 @@ export const CHROMA_HIDE_MS = 160;
  */
 export function SkinCarousel({ skins, me, rose = false, pick = null, onPick, flow = false }: { skins: Skin[]; me: Cell; rose?: boolean; pick?: number | null; onPick?: (id: number | null) => void; flow?: boolean }) {
   const apply = useAction((selectedSkinId: number) => request('PATCH', MY_SELECTION, { selectedSkinId }));
-  const shown = skins.filter((s) => !s.disabled && (s.unlocked || rose));
+  const shown = favouritesFirst(skins.filter((s) => !s.disabled && (s.unlocked || rose)), prefs.value.favSkins);
   const parent = skinOf(shown, pick ?? me.selectedSkinId);
   // Croma escolhida pelo ROSE, se for desta skin.
   const pickedChroma = rose ? roseChoice.value?.chroma : null;
@@ -106,8 +108,21 @@ export function SkinCarousel({ skins, me, rose = false, pick = null, onPick, flo
     const next = shown[at + by];
     if (next) chooseSkin(next);
   };
+  const fav = !!parent && prefs.value.favSkins.includes(parent.id);
+  const roll = () => {
+    const id = randomSkinId(shown.filter((s) => s.unlocked).map((s) => s.id), prefs.value.favSkins, parent?.id);
+    if (id !== null) (onPick?.(null), apply.run(id));
+  };
   return (
     <div class="rlc-cs-carousel" data-flow={flow ? 'true' : undefined} ref={carousel}>
+      <div class="rlc-cs-skin-tools">
+        {parent ? (
+          <button type="button" class="rlc-skin-star" aria-pressed={fav} aria-label={`${t('skinFav')}: ${parent.name}`} title={t('skinFav')} onClick={() => toggleFavSkin(parent.id)}>
+            {fav ? '★' : '☆'}
+          </button>
+        ) : null}
+        <RandomSkinControls onRoll={roll} disabled={apply.pending || shown.filter((s) => s.unlocked).length < 2} />
+      </div>
       {/* No carrossel grande o cartão já é a prévia e as cromas ficam embaixo do nome: sem painel de hover (ele ficava atrás dos cartões). */}
       {hovered && !flow ? (
         <div class="rlc-cs-chroma-pop" data-solo={popCurrent ? undefined : 'true'} style={{ left: `${hovered.x}px` }} role="group" aria-label={popCurrent ? `${t('csChromas')} · ${hovered.skin.name}` : hovered.skin.name} onMouseEnter={keep} onMouseLeave={hideSoon}>
@@ -224,6 +239,23 @@ export function SkinCarousel({ skins, me, rose = false, pick = null, onPick, flo
       ) : null}
     </div>
   );
+}
+
+/**
+ * Sorteio automático: uma vez por campeão em cada seleção, quando o campeão já está travado e as skins dele chegaram.
+ * Trocar de campeão (banco do ARAM, troca) sorteia de novo.
+ */
+export function useRandomSkin(skins: Skin[], championId: number, selected: number, ready: boolean, sessionId: string) {
+  const done = useRef('');
+  useEffect(() => {
+    const key = `${sessionId}:${championId}`;
+    if (!ready || !prefs.value.randomSkin || done.current === key) return;
+    const ids = skins.filter((s) => !s.disabled && s.unlocked && Math.floor(s.id / 1000) === championId).map((s) => s.id);
+    if (!ids.length) return;
+    done.current = key;
+    const id = randomSkinId(ids, prefs.value.favSkins);
+    if (id !== null && id !== selected) void request('PATCH', MY_SELECTION, { selectedSkinId: id }).catch(() => {});
+  }, [skins, championId, ready, sessionId]);
 }
 
 /** Cromas da skin: só as desbloqueadas, ou todas com o ROSE. */

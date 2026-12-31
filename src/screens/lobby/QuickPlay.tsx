@@ -5,6 +5,8 @@ import { request } from '../../lcu/request';
 import type { LolLobbyQuickPlayPresetSlotDto } from '../../lcu/types';
 import type { Champion, Spell } from '../../data/gamedata';
 import { RoleIcon } from '../../ui/RoleIcon';
+import { RandomSkinControls } from '../../ui/RandomSkinControls';
+import { favouritesFirst, MAX_PRESETS, prefs, randomSkinId, setPrefs, toggleFavSkin } from '../../shell/prefs';
 import { useAction } from '../../ui/useAction';
 import { useEscape } from '../../ui/useEscape';
 import { lazyView } from '../../shell/lazy';
@@ -103,7 +105,13 @@ interface SkinEntry {
   name: string;
   tilePath?: string;
   ownership?: { owned?: boolean };
+  chromas?: Array<{ id: number; name: string; colors?: string[]; ownership?: { owned?: boolean } }>;
 }
+
+const skinsUrl = (summonerId: number, championId: number) => `/lol-champions/v1/inventories/${summonerId}/champions/${championId}/skins`;
+/** Só as possuídas (a padrão sempre entra), cada uma com as cromas possuídas. */
+const ownedOnly = (list: SkinEntry[] | null, championId: number) =>
+  (list ?? []).filter((s) => s.ownership?.owned || s.id === championId * 1000).map((s) => ({ ...s, chromas: (s.chromas ?? []).filter((c) => c.ownership?.owned) }));
 
 /** Skins possuídas do campeão da vaga (a padrão sempre entra). */
 function useOwnedSkins(summonerId: number, championId: number): SkinEntry[] {
@@ -112,9 +120,7 @@ function useOwnedSkins(summonerId: number, championId: number): SkinEntry[] {
     setSkins([]);
     if (!championId) return;
     let live = true;
-    void getJson<SkinEntry[]>(`/lol-champions/v1/inventories/${summonerId}/champions/${championId}/skins`).then(
-      (l) => live && setSkins((l ?? []).filter((s) => s.ownership?.owned || s.id === championId * 1000)),
-    );
+    void getJson<SkinEntry[]>(skinsUrl(summonerId, championId)).then((l) => live && setSkins(ownedOnly(l, championId)));
     return () => void (live = false);
   }, [summonerId, championId]);
   return skins;
@@ -200,6 +206,33 @@ export function SlotStrip({ slots, champions, onEdit }: { slots: Slot[] | undefi
   );
 }
 
+/** Montagens salvas: guardar as duas vagas de agora e voltar a elas com um clique. */
+function Presets({ slots, champions, disabled, onApply }: { slots: [Slot, Slot]; champions: Map<number, Champion>; disabled: boolean; onApply: (s: Slot[]) => void }) {
+  const list = prefs.value.qpPresets;
+  const name = slots
+    .map((s) => champions.get(s.championId)?.name)
+    .filter(Boolean)
+    .join(' + ');
+  return (
+    <div class="rlc-qp-presets">
+      <span>{t('qpPresets')}</span>
+      {list.map((p, i) => (
+        <span class="rlc-qp-preset" key={`${i}-${p.name}`}>
+          <button type="button" disabled={disabled} onClick={() => onApply(p.slots)}>
+            {p.name}
+          </button>
+          <button type="button" aria-label={`${t('qpPresetRemove')}: ${p.name}`} title={t('qpPresetRemove')} onClick={() => setPrefs({ qpPresets: list.filter((_, x) => x !== i) })}>
+            ×
+          </button>
+        </span>
+      ))}
+      <button type="button" class="rlc-qp-preset-save" disabled={!slotsFilled(slots) || list.length >= MAX_PRESETS} onClick={() => setPrefs({ qpPresets: [...list, { name: name || `${list.length + 1}`, slots: slots.map((s) => ({ ...s })) }] })}>
+        + {t('qpPresetSave')}
+      </button>
+    </div>
+  );
+}
+
 /**
  * Jogo Rápido (Swiftplay): cada jogador monta duas vagas (rota, campeão, feitiços) antes da fila; não há seleção de
  * campeões depois. As runas vêm da recomendação do client para o campeão e a rota. Cada mudança manda as duas vagas.
@@ -227,7 +260,14 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
   const put = useAction((next: Slot[]) => save(next));
   const slot = slots[tab];
   const hidden = secondaryHidden(slots[0].positionPreference);
-  const pickChampion = useAction(async (id: number) => save(withChampion(slots, tab, id, await perksFor(id, slot.positionPreference))));
+  const pickChampion = useAction(async (id: number) => {
+    const next = withChampion(slots, tab, id, await perksFor(id, slot.positionPreference));
+    if (prefs.value.randomSkin) {
+      const owned = ownedOnly(await getJson<SkinEntry[]>(skinsUrl(summonerId, id)), id);
+      next[tab].skinId = randomSkinId(owned.map((s) => s.id), prefs.value.favSkins) ?? next[tab].skinId;
+    }
+    return save(next);
+  });
   const skins = useOwnedSkins(summonerId, slot.championId);
   const [pages, setPages] = useState<RunePage[]>([]);
   const [allPages, setAllPages] = useState<RunePage[]>([]);
@@ -342,6 +382,7 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
             </span>
           </label>
         ) : null}
+        <Presets slots={slots} champions={champions} disabled={busy} onApply={(next) => put.run(next)} />
         <p class="rlc-sheet-desc">{t('qpRunesNote')}</p>
       </aside>
       <div class="rlc-sheet-main">
@@ -353,17 +394,42 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
               </button>
             ))}
           </div>
+          {view === 'skin' ? (
+            <RandomSkinControls
+              onRoll={() => {
+                const id = randomSkinId(skins.map((s) => s.id), prefs.value.favSkins, slot.skinId);
+                if (id !== null) put.run(withSlot({ skinId: id }));
+              }}
+              disabled={busy || skins.length < 2}
+            />
+          ) : null}
           {view === 'champion' ? <input type="search" class="rlc-input" placeholder={t('searchChampion')} aria-label={t('searchChampion')} value={query} onInput={(e) => setQuery(e.currentTarget.value)} /> : null}
         </div>
         <div class="rlc-sheet-body">
           {view === 'skin' && slot.championId ? (
             <div class="rlc-qp-skins" role="radiogroup" aria-label={t('tabSkins')}>
-              {skins.map((s) => (
-                <button type="button" key={s.id} role="radio" aria-checked={(slot.skinId || slot.championId * 1000) === s.id} disabled={busy} onClick={() => put.run(withSlot({ skinId: s.id }))}>
-                  {s.tilePath ? <img src={s.tilePath} alt="" loading="lazy" /> : null}
-                  <span>{s.name}</span>
-                </button>
-              ))}
+              {favouritesFirst(skins, prefs.value.favSkins).map((s) => {
+                const chosen = slot.skinId || slot.championId * 1000;
+                const fav = prefs.value.favSkins.includes(s.id);
+                return (
+                  <div class="rlc-qp-skin" key={s.id} data-on={chosen === s.id || s.chromas?.some((c) => c.id === chosen) ? 'true' : undefined}>
+                    <button type="button" class="rlc-qp-skin-pick" role="radio" aria-checked={chosen === s.id} disabled={busy} onClick={() => put.run(withSlot({ skinId: s.id }))}>
+                      {s.tilePath ? <img src={s.tilePath} alt="" loading="lazy" /> : null}
+                      <span>{s.name}</span>
+                    </button>
+                    <button type="button" class="rlc-skin-star" aria-pressed={fav} aria-label={`${t('skinFav')}: ${s.name}`} title={t('skinFav')} onClick={() => toggleFavSkin(s.id)}>
+                      {fav ? '★' : '☆'}
+                    </button>
+                    {s.chromas?.length ? (
+                      <div class="rlc-qp-chromas">
+                        {s.chromas.map((c) => (
+                          <button type="button" key={c.id} class="rlc-cs-chroma" role="radio" aria-checked={chosen === c.id} aria-label={c.name} title={c.name} disabled={busy} style={c.colors?.[0] ? { background: c.colors[0] } : undefined} onClick={() => put.run(withSlot({ skinId: c.id }))} />
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div class="rlc-qp-grid">
