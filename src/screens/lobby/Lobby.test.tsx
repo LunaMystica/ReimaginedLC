@@ -420,3 +420,21 @@ test('Jogo Rápido: visto em quem está pronto, skin da escolha principal no fun
   expect(asked).toContain(103015);
   expect(cols[2]!.querySelector('.rlc-qp-top img')!.getAttribute('src')).toBe('/r/8112.png');
 });
+
+test('punições ativas aparecem com o tempo que falta, mesmo fora da fila', () => {
+  vi.useFakeTimers();
+  const room = lobby([me, zeca]);
+  const restriction = (restrictionCode: string, seconds: number, puuids: string[]) =>
+    ({ restrictionCode, expiredTimestamp: Date.now() + seconds * 1000, puuids, puuidsString: '', restrictionArgs: {}, summonerIds: [], summonerIdsString: '' }) as never;
+  room.restrictions = [restriction('PlayerDodgeRestriction', 300, [me.puuid]), restriction('PlayerLeaverQueueLockoutRestriction', 7500, [zeca.puuid]), restriction('TeamSizeRestriction', 60, [me.puuid])];
+  mount(withSignals({ lobby: ready(room) }));
+  const shown = () => [...root.querySelectorAll('.rlc-bar-error')].map((e) => e.textContent);
+  expect(shown()).toEqual(['Punição por recusar ou sair da fila 5:00', 'Punição por abandono (alguém do grupo) 2h 5m']);
+  act(() => void vi.advanceTimersByTime(2000));
+  expect(shown()[0]).toBe('Punição por recusar ou sair da fila 4:58');
+});
+
+test('fila de baixa prioridade mostra a espera', () => {
+  mount(withSignals({ search: ready(search({ lowPriorityData: { penalizedSummonerIds: [], penaltyTime: 600, penaltyTimeRemaining: 120, bustedLeaverAccessToken: '', reason: '' } })) }));
+  expect(root.querySelector('.rlc-bar-error')!.textContent).toBe('Fila de baixa prioridade 2:00');
+});

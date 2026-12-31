@@ -1367,5 +1367,15 @@
   "lvAllModes": "Todos os modos",
   "lvAllChamps": "Todos os campeões",
   "stFavSound": "Favorito no banco",
-  "stFavSoundDesc": "Toca um som quando um campeão favorito aparece no banco do ARAM."
+  "stFavSoundDesc": "Toca um som quando um campeão favorito aparece no banco do ARAM.",
+  "penDodge": "Punição por recusar ou sair da fila",
+  "penReadyCheck": "Punição por não aceitar a partida",
+  "penLeaver": "Punição por abandono",
+  "penWarning": "Aviso de comportamento",
+  "penSuspended": "Fila suspensa",
+  "penRanked": "Ranqueada suspensa",
+  "penBanned": "Conta com restrição",
+  "penTime": "Restrição de tempo de jogo",
+  "penLowPrio": "Fila de baixa prioridade",
+  "penMember": "alguém do grupo"
 }

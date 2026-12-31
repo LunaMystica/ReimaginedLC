@@ -16,6 +16,7 @@ import { formatClock, useClock } from './format';
 import { FRIEND_DRAG, InviteFriends } from './InviteFriends';
 import { Invites } from './Invites';
 import { MemberMenu } from './MemberMenu';
+import { Penalties, penaltiesOf } from './Penalties';
 import { arenaTeams, Column, Invited, Stage, type Participant } from './Stage';
 import { arenaTeamSize } from '../champselect/logic';
 import { QuickPlayEditor, quickPlayProblem, SlotRunes, SlotStrip } from './QuickPlay';
@@ -339,10 +340,15 @@ export function LobbyBar({ lcu, title, subtitle, onTitle, leader, partyType, sta
   // A fila normal fica na fase Lobby enquanto procura; só a busca diz se está na fila.
   const searching = search?.isCurrentlyInQueue === true;
   const clock = useClock(search?.timeInQueue ?? 0, searching);
-  const error = search?.errors?.[0];
+  const lobby = lcu.lobby.value.data;
+  const penalties = { restrictions: [...(lobby?.restrictions ?? []), ...(lobby?.warnings ?? [])], lowPriority: search?.lowPriorityData, localPuuid: lobby?.localMember.puuid ?? '' };
+  const first = search?.errors?.[0];
+  // Com a mesma punição já listada pela sala, o erro da busca não repete o tempo.
+  const error = first && !(first.penaltyTimeRemaining > 0 && penaltiesOf(penalties, Date.now()).length) ? first : undefined;
 
   return (
     <div class="rlc-bar-wrap">
+      <Penalties {...penalties} />
       {error ? (
         <div class="rlc-bar-error" role="status">
           {error.message}

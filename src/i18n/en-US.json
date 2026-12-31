@@ -1367,5 +1367,15 @@
   "lvAllModes": "All modes",
   "lvAllChamps": "All champions",
   "stFavSound": "Favourite on the bench",
-  "stFavSoundDesc": "Play a sound when a favourite champion shows up on the ARAM bench."
+  "stFavSoundDesc": "Play a sound when a favourite champion shows up on the ARAM bench.",
+  "penDodge": "Queue dodge penalty",
+  "penReadyCheck": "Missed ready check penalty",
+  "penLeaver": "Leaver penalty",
+  "penWarning": "Behaviour warning",
+  "penSuspended": "Queue suspended",
+  "penRanked": "Ranked suspended",
+  "penBanned": "Account restricted",
+  "penTime": "Play time restriction",
+  "penLowPrio": "Low priority queue",
+  "penMember": "party member"
 }
