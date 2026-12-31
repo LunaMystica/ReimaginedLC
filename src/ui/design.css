@@ -434,3 +434,7 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
   #rlc-root .rlc-app[data-social="pinned"] .rlc-rail-tabs .rlc-rail-item { padding: 0 6px; font-size: 13px; }
   #rlc-root .rlc-app[data-social="pinned"] .rlc-rail-start .rlc-rail-item { min-width: 0; }
 }
+
+/* 29. As palavras ficam no meio da barra de verdade: os dois lados têm a mesma largura, com ou sem o botão da esquerda. */
+#rlc-root .rlc-app .rlc-rail { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); padding: 0 20px; }
+#rlc-root .rlc-app .rlc-rail-end { justify-self: end; margin-right: 160px; } /* os botões da janela */
