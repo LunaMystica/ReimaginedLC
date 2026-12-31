@@ -46,12 +46,18 @@ interface ColumnProps {
   empty?: ComponentChildren;
   /** Jogo Rápido: as vagas (campeão e rota) do membro, abaixo do elo. */
   slots?: ComponentChildren;
+  /** Jogo Rápido: skin da escolha principal, que vira o fundo da coluna. */
+  splashSkin?: number;
+  /** Jogo Rápido: cada um fica pronto na sala, então a coluna mostra o visto em vez de apagar quem falta. */
+  readyMarks?: boolean;
+  /** Faixa no topo da coluna (runas da escolha principal). */
+  top?: ComponentChildren;
   /** Grupo na fila: a LCU marca todos como não prontos enquanto busca, e isso não é espera. */
   searching?: boolean;
 }
 
-export function Column({ member, profile, name, splash: splashOf, isLocal = false, showPositions = false, scarce, forceScarce, primaryOnly, label, editPositions = false, rankQueue = null, menu, empty, slots, searching = false }: ColumnProps) {
-  const splash = useDecoded(useSplash(member, profile, splashOf));
+export function Column({ member, profile, name, splash: splashOf, isLocal = false, showPositions = false, scarce, forceScarce, primaryOnly, label, editPositions = false, rankQueue = null, menu, empty, slots, searching = false, splashSkin, readyMarks = false, top }: ColumnProps) {
+  const splash = useDecoded(useSplash(member, profile, splashOf, splashSkin));
   const resolved = useName(member, name);
   const title = useTitle(member);
   if (!member) {
@@ -80,7 +86,7 @@ export function Column({ member, profile, name, splash: splashOf, isLocal = fals
     </>
   );
   // Quem ainda não pode entrar na fila (atualizando, com o client ocupado) fica apagado com reticências no meio.
-  const waiting = member.ready === false && !member.isBot && !searching;
+  const waiting = !readyMarks && member.ready === false && !member.isBot && !searching;
   return (
     <div class="rlc-col" data-same-bg={splash && splash === shownBackground.value ? 'true' : undefined} data-local={isLocal ? 'true' : undefined} data-unready={waiting ? 'true' : undefined}>
       {waiting ? (
@@ -91,7 +97,15 @@ export function Column({ member, profile, name, splash: splashOf, isLocal = fals
         </span>
       ) : null}
       {splash ? <div class="rlc-col-splash" style={{ backgroundImage: `url("${splash}")` }} /> : null}
-      <div class="rlc-col-info">{body}</div>
+      {top}
+      <div class="rlc-col-info">
+        {readyMarks && !member.isBot && !searching ? (
+          <span class="rlc-col-ready" data-ready={member.ready ? 'true' : undefined} role="status" aria-label={t(member.ready ? 'socReady' : 'socNotReady')} title={t(member.ready ? 'socReady' : 'socNotReady')}>
+            {member.ready ? '✓' : '…'}
+          </span>
+        ) : null}
+        {body}
+      </div>
       {menu}
     </div>
   );
@@ -138,18 +152,18 @@ function useName(member: Participant | null, name: Lcu['name']): string {
 }
 
 /** Splash do fundo de perfil do membro. Imagem que falha deixa só o gradiente da camada de baixo. */
-function useSplash(member: Participant | null, profile: Lcu['profile'], splashOf: Lcu['game']['splash']): string | null {
+function useSplash(member: Participant | null, profile: Lcu['profile'], splashOf: Lcu['game']['splash'], skin?: number): string | null {
   const [url, setUrl] = useState<string | null>(null);
   const puuid = member && !member.isBot ? member.puuid : null;
   useEffect(() => {
     setUrl(null);
     if (!puuid) return;
     let live = true;
-    void profile(puuid)
-      .then((p) => splashOf(p?.backgroundSkinId))
+    void (skin ? Promise.resolve(skin) : profile(puuid).then((p) => p?.backgroundSkinId))
+      .then((id) => splashOf(id))
       .then((u) => live && setUrl(u));
     return () => void (live = false);
-  }, [puuid, profile, splashOf]);
+  }, [puuid, profile, splashOf, skin]);
   return url;
 }
 

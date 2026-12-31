@@ -397,3 +397,24 @@ test('convidar de novo: só para quem pode convidar', async () => {
   await settle();
   expect(root.querySelector('.rlc-inv-again')).toBeNull();
 });
+
+test('Jogo Rápido: visto em quem está pronto, skin da escolha principal no fundo e runas no topo', async () => {
+  const slot = { championId: 103, skinId: 103015, positionPreference: 'MIDDLE', perks: '{"perkIds":[8112],"perkStyle":8100,"perkSubStyle":8200}', spell1: 4, spell2: 14 };
+  const mine = leader({ summonerName: 'Fulano', ready: true, playerSlots: [slot] });
+  const other = member({ summonerName: 'Zeca', ready: false });
+  const base = lobby([mine, other], mine);
+  fetchMock.mockImplementation(async (url: string) =>
+    url === '/lol-game-data/assets/v1/perks.json' ? new Response(JSON.stringify([{ id: 8112, name: 'Eletrocutar', iconPath: '/r/8112.png' }]), { status: 200 }) : new Response(null, { status: 204 }));
+  const lcu = withSignals({ lobby: ready({ ...base, gameConfig: { ...base.gameConfig, showQuickPlaySlotSelection: true } }) });
+  const asked: Array<number | undefined> = [];
+  lcu.game = { ...lcu.game, splash: async (id) => (asked.push(id), null), champions: async () => new Map() };
+  mount(lcu);
+  await settle();
+  await settle();
+  const cols = [...root.querySelectorAll('.rlc-col')];
+  expect(cols[2]!.querySelector('.rlc-col-ready')!.getAttribute('data-ready')).toBe('true');
+  expect(cols[1]!.querySelector('.rlc-col-ready')!.getAttribute('data-ready')).toBeNull();
+  expect(cols[1]!.getAttribute('data-unready')).toBeNull();
+  expect(asked).toContain(103015);
+  expect(cols[2]!.querySelector('.rlc-qp-top img')!.getAttribute('src')).toBe('/r/8112.png');
+});

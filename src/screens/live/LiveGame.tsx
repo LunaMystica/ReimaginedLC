@@ -119,7 +119,13 @@ function teamsOf(lcu: Lcu): Player[][] {
   if (phase !== 'InProgress' && phase !== 'GameStart' && phase !== 'Reconnect') return [];
   const data = lcu.gameflowSession.value.data?.gameData as { teamOne?: Player[]; teamTwo?: Player[]; playerChampionSelections?: Player[] } | undefined;
   const picks = new Map((data?.playerChampionSelections ?? []).map((p) => [p.puuid, p.championId]));
-  return [data?.teamOne ?? [], data?.teamTwo ?? []].map((list) => list.map((p) => ({ puuid: p.puuid, championId: p.championId || picks.get(p.puuid) })));
+  // Na Arena o mesmo jogador pode vir duas vezes (com campeões diferentes): fica a entrada do campeão que ele escolheu.
+  const raw = [data?.teamOne ?? [], data?.teamTwo ?? []];
+  const all = raw.flat();
+  const right = (p: Player) => !!p.puuid && picks.get(p.puuid) === p.championId;
+  const mine = (id: string) => all.find((p) => p.puuid === id && right(p)) ?? all.find((p) => p.puuid === id);
+  const keep = new Set(all.filter((p) => !p.puuid || mine(p.puuid) === p));
+  return raw.map((list) => list.filter((p) => keep.has(p)).map((p) => ({ puuid: p.puuid, championId: p.championId || picks.get(p.puuid) })));
 }
 
 /** Adianta os pedidos da partida em andamento (chamado pelo App, com a tela ao vivo fechada). */
@@ -309,6 +315,7 @@ export function LiveGame({ lcu, open = openLink }: { lcu: Lcu; open?: (url: stri
   }, []);
   const queueId = lcu.gameflowSession.value.data?.gameData?.queue?.id;
   const playing = teams.flat().length > 0;
+  const many = teams.flat().length > 10;
   const mine = lcu.chatMe.value.data;
   const myId = mine?.gameName ? `${mine.gameName}#${mine.gameTag}` : '';
   const region = (lcu.regionLocale.value.data as { region?: unknown } | undefined)?.region;
@@ -330,11 +337,12 @@ export function LiveGame({ lcu, open = openLink }: { lcu: Lcu; open?: (url: stri
         </div>
       </div>
       {playing ? null : <History lcu={lcu} champions={champions} region={reg} open={open} />}
-      <div class="rlc-live-teams">
-        {teams.map((list, i) =>
+      {/* Mais de 10 jogadores (Arena): a LCU não diz os trios, então é uma grade compacta só, sem lados azul e vermelho. */}
+      <div class="rlc-live-teams" data-many={many ? 'true' : undefined}>
+        {(many ? [teams.flat()] : teams).map((list, i) =>
           list.length ? (
             <div key={i} class="rlc-live-team">
-              <h3>{t(i === 0 ? 'lvTeamBlue' : 'lvTeamRed')}</h3>
+              <h3>{t(many ? 'lvPlayers' : i === 0 ? 'lvTeamBlue' : 'lvTeamRed')}</h3>
               {list.map((p, n) => <Row key={p.puuid || n} duo={groups.get(p.puuid ?? '')} seen={p.puuid && p.puuid !== me ? seenBefore(past(me), past(p.puuid)) : null} player={p} info={p.puuid ? infos[p.puuid] : null} champion={champions.get(p.championId ?? 0)?.name} queueId={queueId} region={reg} open={open} />)}
             </div>
           ) : null,

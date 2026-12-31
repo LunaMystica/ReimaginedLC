@@ -393,9 +393,14 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] > .rlc-bar-mode,
 #rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] > .rlc-bar-title { display: none; }
 #rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-bar-end { display: grid; grid-template-columns: auto auto; column-gap: 18px; align-items: center; justify-items: center; }
-#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-bar-clock { grid-column: 1; grid-row: 1; font-family: var(--rlc-font-display); font-size: 30px; font-weight: 400; line-height: 1; }
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-bar-clock { grid-column: 1; grid-row: 1; font-family: var(--rlc-font-display); font-size: 26px; font-weight: 400; line-height: 1; }
 #rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-bar-end > small { grid-column: 1; grid-row: 2; }
-#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-button { grid-column: 2; grid-row: 1 / 3; min-width: 160px; min-height: 48px; }
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-bar-end .rlc-button { grid-column: 2; grid-row: 1 / 3; min-width: 120px; min-height: 44px; border-radius: 999px; }
+/* Na fila: uma pílula só, com cronômetro, Cancelar e os ícones redondos. */
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] { width: fit-content; margin: 0 auto; gap: 8px; padding: 4px 6px 4px 20px; border: 1px solid var(--rlc-color-border); border-radius: 999px; background: rgba(19, 21, 39, 0.82); backdrop-filter: blur(8px); }
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-bar-end { order: 0; margin-right: 8px; }
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] > :not(.rlc-bar-end) .rlc-button,
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] > .rlc-button { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 44px; width: auto; height: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px; }
 
 
 /* 27. Seleção de campeões: os dois times com cartões do mesmo tamanho, o chat com o resto da coluna, menos informação repetida. */
@@ -444,7 +449,7 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 
 /* 31. Clássico: quando a arte da coluna é a mesma do fundo, a coluna deixa o fundo aparecer, em vez de repetir a imagem deslocada. */
 #rlc-root .rlc-app .rlc-lobby[data-style="classic"] .rlc-stage > .rlc-col[data-same-bg] { background: transparent; }
-#rlc-root .rlc-app .rlc-lobby[data-style="classic"] .rlc-col[data-same-bg] > .rlc-col-splash { display: none; }
+#rlc-root .rlc-app .rlc-lobby[data-style="classic"] .rlc-stage > .rlc-col[data-same-bg] > .rlc-col-splash { display: none; }
 
 /* 32. Barra de cima meio transparente: a arte do fundo aparece por trás. */
 #rlc-root .rlc-app .rlc-rail { background: rgba(19, 21, 39, 0.55); backdrop-filter: blur(6px); }
@@ -533,3 +538,30 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-vt:not([data-square]) .rlc-vt-grid { grid-template-columns: repeat(auto-fill, minmax(var(--vt-size, 160px), 1fr)); }
 #rlc-root .rlc-vt:not([data-square]) .rlc-vt-tile { aspect-ratio: 308 / 560; contain-intrinsic-size: auto var(--vt-size, 160px) auto calc(var(--vt-size, 160px) * 1.82); }
 #rlc-root .rlc-vt-size { width: 120px; margin-left: auto; accent-color: var(--rlc-color-accent); cursor: pointer; }
+
+/* 38. Jogo Rápido: runas no topo da coluna e o visto de quem está pronto. */
+#rlc-root .rlc-qp-top { position: absolute; top: 56px; left: 50%; z-index: 2; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 999px; background: rgba(13, 15, 29, 0.78); translate: -50% 0; }
+#rlc-root .rlc-qp-top img { width: 20px; height: 20px; min-width: 0; }
+#rlc-root .rlc-qp-top img:first-child { width: 34px; height: 34px; }
+#rlc-root .rlc-col-ready { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 4px; border: 2px dashed var(--rlc-color-textMuted); border-radius: 50%; font-size: 17px; font-weight: 800; text-shadow: none; }
+#rlc-root .rlc-col-ready[data-ready] { border: 0; background: var(--rlc-color-online, #5fd18a); color: #08210f; }
+
+/* 39. Barra da sala: voz e convites enviados são ícones redondos; na Arena os times param acima do chat recolhido. */
+#rlc-root .rlc-app .rlc-lobby .rlc-bar > .rlc-button.rlc-voice,
+#rlc-root .rlc-app .rlc-lobby .rlc-bar .rlc-voice-group > .rlc-button { order: 4; flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px; }
+#rlc-root .rlc-app .rlc-arena { padding-bottom: 148px; }
+
+/* 40. Arena ao vivo: até 18 jogadores em cartões compactos, três por linha. */
+#rlc-root .rlc-live-teams[data-many] { display: block; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-team h3 { grid-column: 1 / -1; color: var(--rlc-color-text); }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-row { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 2px 8px; min-height: 0; padding: 6px 10px; align-content: center; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-row > img { width: 32px; height: 32px; grid-column: 1; grid-row: 1 / 3; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-who { grid-column: 2; grid-row: 1; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-form { grid-column: 2; grid-row: 2; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 8px; text-align: left; font-size: 11px; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-form > span:nth-child(2),
+#rlc-root .rlc-live-teams[data-many] .rlc-live-dots { display: none; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-row > .rlc-button { grid-column: 3; grid-row: 1 / 3; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-who { flex-direction: row; flex-wrap: wrap; column-gap: 8px; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-who strong { flex-basis: 100%; }
+#rlc-root .rlc-live-teams[data-many] .rlc-live-row { padding: 5px 10px; }

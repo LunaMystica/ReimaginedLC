@@ -8,7 +8,8 @@ import { RoleIcon } from '../../ui/RoleIcon';
 import { useAction } from '../../ui/useAction';
 import { useEscape } from '../../ui/useEscape';
 import { lazyView } from '../../shell/lazy';
-import { getJson } from '../profile/data';
+import { getJson, perks as perksById } from '../profile/data';
+import type { Perk } from '../profile/data';
 import { POSITIONS, positionKey, type Position } from './format';
 
 export type Slot = LolLobbyQuickPlayPresetSlotDto;
@@ -127,6 +128,36 @@ export function quickPlayProblem(restrictions: Array<{ restrictionCode: string }
   if (/Scarce/.test(r.restrictionCode)) return `${t('qpNeedScarce')} ${(scarce ?? []).map((p) => t(positionKey(p) ?? 'lobbyPosNone')).join(', ')}`;
   if (/NonUnique/.test(r.restrictionCode)) return t('qpNotUnique');
   return t('qpInvalid');
+}
+
+/** O texto JSON que a vaga guarda; vazio ou quebrado vira null. */
+function parsePage(json: string | undefined): { perkIds?: number[]; perkSubStyle?: number } | null {
+  try {
+    return json ? (JSON.parse(json) as { perkIds?: number[]; perkSubStyle?: number }) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Runas da vaga no topo da coluna: a principal grande, as outras em fila e a árvore secundária. */
+export function SlotRunes({ perks: json }: { perks: string | undefined }) {
+  const [all, setAll] = useState<Map<number, Perk> | null>(null);
+  useEffect(() => {
+    let live = true;
+    void perksById().then((m) => live && setAll(m));
+    return () => void (live = false);
+  }, []);
+  const page = parsePage(json);
+  // Os últimos três ids são os fragmentos de atributo, que não estão no catálogo de runas.
+  const ids = [...(page?.perkIds?.slice(0, 6) ?? []), page?.perkSubStyle ?? 0].filter((id) => all?.has(id));
+  if (!all || !ids.length) return null;
+  return (
+    <span class="rlc-qp-top" role="img" aria-label={ids.map((id) => all.get(id)!.name).join(', ')}>
+      {ids.map((id) => (
+        <img key={id} src={all.get(id)!.icon} title={all.get(id)!.name} alt="" />
+      ))}
+    </span>
+  );
 }
 
 /** Miniaturas das vagas na coluna de qualquer membro: campeão e rota de cada uma. */

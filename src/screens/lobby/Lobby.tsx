@@ -18,7 +18,7 @@ import { Invites } from './Invites';
 import { MemberMenu } from './MemberMenu';
 import { arenaTeams, Column, Invited, Stage, type Participant } from './Stage';
 import { arenaTeamSize } from '../champselect/logic';
-import { QuickPlayEditor, quickPlayProblem, SlotStrip } from './QuickPlay';
+import { QuickPlayEditor, quickPlayProblem, SlotRunes, SlotStrip } from './QuickPlay';
 import type { Champion } from '../../data/gamedata';
 import { roseFindMatchHover } from '../../plugins/rose';
 
@@ -104,6 +104,9 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
       menu={m ? memberMenu(m, team) : null}
       empty={empty}
       searching={lcu.search.value.data?.isCurrentlyInQueue === true}
+      readyMarks={quickPlay}
+      splashSkin={quickPlay && m && !m.isBot ? m.playerSlots?.[0]?.skinId || (m.playerSlots?.[0]?.championId ?? 0) * 1000 || undefined : undefined}
+      top={quickPlay && m && !m.isBot && m.playerSlots?.[0]?.championId ? <SlotRunes perks={m.playerSlots[0].perks} /> : undefined}
       slots={quickPlay && m && !m.isBot ? <SlotStrip slots={m.playerSlots} champions={champions} onEdit={isLocal(m) ? (i) => setPanel({ qp: i }) : undefined} /> : undefined}
     />
   );
