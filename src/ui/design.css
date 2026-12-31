@@ -565,3 +565,136 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-live-teams[data-many] .rlc-live-who { flex-direction: row; flex-wrap: wrap; column-gap: 8px; }
 #rlc-root .rlc-live-teams[data-many] .rlc-live-who strong { flex-basis: 100%; }
 #rlc-root .rlc-live-teams[data-many] .rlc-live-row { padding: 5px 10px; }
+
+/* 41. Acabamento: profundidade, brilho no que está sob o mouse, botão principal em degradê e a fila animada. */
+@property --rlc-ring { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+/* Cartões: um fio de luz em cima e sombra embaixo; no mouse, borda e brilho rosa */
+#rlc-root .rlc-app .rlc-live-row,
+#rlc-root .rlc-app .rlc-hist-row,
+#rlc-root .rlc-app .rlc-st-card,
+#rlc-root .rlc-app .rlc-st-group,
+#rlc-root .rlc-app .rlc-pf-panel,
+#rlc-root .rlc-app .rlc-invite,
+#rlc-root .rlc-app .rlc-ev-mission,
+#rlc-root .rlc-app .rlc-cv-stats div,
+#rlc-root .rlc-app .rlc-modes .rlc-mode-card {
+  background-image: linear-gradient(160deg, rgba(183, 166, 245, 0.1), transparent 45%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.05));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+#rlc-root .rlc-app .rlc-live-row:hover,
+#rlc-root .rlc-app .rlc-sto-tile:hover,
+#rlc-root .rlc-app .rlc-modes .rlc-mode-card:hover,
+#rlc-root .rlc-app .rlc-modes .rlc-queue-chip:hover,
+#rlc-root .rlc-app .rlc-vt-tile:hover,
+#rlc-root .rlc-app .rlc-vt-skin:hover,
+#rlc-root .rlc-app .rlc-ev-mission:hover,
+#rlc-root .rlc-app .rlc-cv-stats div:hover,
+#rlc-root .rlc-app .rlc-st-tile:hover,
+#rlc-root .rlc-app .rlc-cs-champ:hover,
+#rlc-root .rlc-app .rlc-ev-rw:hover {
+  border-color: rgba(var(--my-accent-rgb, 244, 144, 196), 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 18px rgba(var(--my-accent-rgb, 244, 144, 196), 0.28);
+}
+#rlc-root .rlc-app .rlc-modes .rlc-mode-card[aria-pressed="true"],
+#rlc-root .rlc-app .rlc-modes .rlc-queue-chip[aria-pressed="true"] { border-color: var(--rlc-color-accent); box-shadow: 0 0 26px rgba(var(--my-accent-rgb, 244, 144, 196), 0.4), inset 0 0 30px rgba(var(--my-accent-rgb, 244, 144, 196), 0.12); }
+
+/* No histórico a faixa da esquerda (vitória ou derrota) continua com a cor dela */
+#rlc-root .rlc-app .rlc-hist-row:hover { border-top-color: rgba(var(--my-accent-rgb, 244, 144, 196), 0.65); border-right-color: rgba(var(--my-accent-rgb, 244, 144, 196), 0.65); border-bottom-color: rgba(var(--my-accent-rgb, 244, 144, 196), 0.65); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), 0 0 16px rgba(var(--my-accent-rgb, 244, 144, 196), 0.25); }
+
+/* Botão principal e aba ativa */
+#rlc-root .rlc-app .rlc-button[data-variant="primary"]:not(:disabled) { background-color: var(--rlc-color-accent); box-shadow: 0 4px 18px rgba(var(--my-accent-rgb, 244, 144, 196), 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+#rlc-root .rlc-app .rlc-rail-item[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--rlc-color-accent), 0 4px 14px rgba(var(--my-accent-rgb, 244, 144, 196), 0.22); }
+#rlc-root .rlc-app .rlc-rail { box-shadow: 0 1px 14px rgba(var(--my-accent-rgb, 244, 144, 196), 0.14); }
+#rlc-root .rlc-app h2, #rlc-root .rlc-app .rlc-vt-title { text-shadow: 0 0 22px rgba(var(--my-accent-rgb, 244, 144, 196), 0.45); }
+
+/* Fila: pílula de vidro com anel que gira, progresso até o tempo estimado e cronômetro em destaque */
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] {
+  position: relative; isolation: isolate; padding-top: 6px; padding-bottom: 8px; border-color: transparent;
+  background: linear-gradient(120deg, rgba(var(--my-accent-rgb, 244, 144, 196), 0.16), rgba(19, 21, 39, 0.88) 40%, rgba(19, 21, 39, 0.88) 65%, rgba(183, 166, 245, 0.16));
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), 0 0 28px rgba(var(--my-accent-rgb, 244, 144, 196), 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"]::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; padding: 2px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--rlc-ring), rgba(var(--my-accent-rgb, 244, 144, 196), 0.2), var(--rlc-color-accent) 18%, rgba(183, 166, 245, 0.2) 36%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.2) 50%, rgba(183, 166, 245, 1) 68%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.2) 86%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.2));
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor;
+}
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"]::after {
+  content: ""; position: absolute; left: 24px; right: 24px; bottom: 3px; height: 3px; border-radius: 3px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(183, 166, 245, 1), var(--rlc-color-accent)) no-repeat; background-size: calc(var(--queue-p, 0) * 100%) 100%;
+}
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-bar-clock { text-shadow: 0 0 16px rgba(var(--my-accent-rgb, 244, 144, 196), 0.9); font-variant-numeric: tabular-nums; }
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-button { border: 1px solid rgba(183, 166, 245, 0.28); }
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-button:hover:not(:disabled) { border-color: var(--rlc-color-accent); box-shadow: 0 0 16px rgba(var(--my-accent-rgb, 244, 144, 196), 0.45); }
+#rlc-root .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-bar-end .rlc-button:hover:not(:disabled) { border-color: var(--rlc-color-loss); box-shadow: 0 0 16px rgba(232, 120, 138, 0.5); }
+
+@media (prefers-reduced-motion: no-preference) {
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-live-row,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-hist-row,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-sto-tile,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-st-card,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-st-group,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-pf-panel,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-invite,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-ev-mission,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-cv-stats div,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-mode-card,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-queue-chip,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-tile,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-skin,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-st-tile,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-cs-champ,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-ev-rw { transition: translate 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, filter 0.2s ease; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-live-row:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-sto-tile:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-mode-card:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-queue-chip:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-tile:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-skin:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-ev-mission:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-cv-stats div:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-st-tile:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-cs-champ:hover,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-ev-rw:hover { translate: 0 -4px; filter: brightness(1.08); }
+
+  /* A arte se aproxima dentro do cartão */
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-sto-tile img,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-tile img,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-skin img { transition: scale 0.35s ease; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-sto-tile:hover img,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-tile:hover img,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-skin:hover img { scale: 1.07; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-mode-card:hover .rlc-emblem { scale: 1.12; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-mode-card .rlc-emblem { transition: scale 0.25s ease; }
+
+  /* Grades entram em cascata */
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-mode-card,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-grid > *,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-sto-tile,
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-ev-mission { animation: rlc-ux-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-mode-card:nth-child(2),
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-grid > :nth-child(n + 4),
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-sto-tile:nth-child(2) { animation-delay: 0.05s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-mode-card:nth-child(3),
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-grid > :nth-child(n + 9),
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-sto-tile:nth-child(3) { animation-delay: 0.1s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-mode-card:nth-child(n + 4),
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-vt-grid > :nth-child(n + 15),
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-sto-tile:nth-child(n + 4) { animation-delay: 0.15s; }
+
+  /* Degradê do botão principal corre devagar; o anel da fila gira e a pílula pulsa */
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-modes .rlc-button[data-variant="primary"]:not(:disabled),
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-bar .rlc-button[data-variant="primary"]:not(:disabled) { animation: rlc-ux-glow 2.6s ease-in-out infinite; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-lobby .rlc-bar[data-searching="true"]::before { animation: rlc-ux-ring 2.8s linear infinite; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-lobby .rlc-bar[data-searching="true"] .rlc-bar-clock { animation: rlc-ux-breathe 2s ease-in-out infinite; }
+
+  /* Aurora de fundo, bem fraca, fora da seleção e da partida */
+  #rlc-root:not([data-motion="reduced"]):not([data-lite]) .rlc-app:not([data-screen="champselect"]):not([data-screen="ingame"])::after {
+    content: ""; position: absolute; inset: 64px 0 0 0; z-index: 4; pointer-events: none; mix-blend-mode: screen;
+    background: radial-gradient(38% 45% at 12% 92%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.14), transparent 70%), radial-gradient(34% 40% at 88% 12%, rgba(183, 166, 245, 0.13), transparent 70%);
+    animation: rlc-ux-aurora 14s ease-in-out infinite alternate;
+  }
+}
+@keyframes rlc-ux-ring { to { --rlc-ring: 360deg; } }
+@keyframes rlc-ux-glow { 50% { box-shadow: 0 4px 30px rgba(var(--my-accent-rgb, 244, 144, 196), 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4); } }
+@keyframes rlc-ux-aurora { from { opacity: 0.55; translate: -12px 8px; } to { opacity: 1; translate: 12px -8px; } }

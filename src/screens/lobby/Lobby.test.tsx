@@ -132,6 +132,8 @@ test('em busca: cronômetro avança, estimativa e Cancelar', () => {
   mount(withSignals({ gameflowPhase: ready('Matchmaking'), search: ready(search({ timeInQueue: 72, estimatedQueueTime: 150 })) }));
   expect(root.querySelector('.rlc-bar-clock')!.textContent).toBe('1:12');
   expect(root.textContent).toContain('2:30');
+  // Linha de progresso: 72 s de 150 s estimados.
+  expect(root.querySelector<HTMLElement>('.rlc-bar')!.style.getPropertyValue('--queue-p')).toBe('0.480');
   act(() => void vi.advanceTimersByTime(3000));
   expect(root.querySelector('.rlc-bar-clock')!.textContent).toBe('1:15');
   act(() => btn('Cancelar')!.click());

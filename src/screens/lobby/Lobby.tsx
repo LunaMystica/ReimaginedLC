@@ -349,7 +349,12 @@ export function LobbyBar({ lcu, title, subtitle, onTitle, leader, partyType, sta
           {error.penaltyTimeRemaining > 0 ? <strong> {formatClock(error.penaltyTimeRemaining)}</strong> : null}
         </div>
       ) : null}
-      <div class="rlc-bar" data-searching={searching ? 'true' : undefined}>
+      <div
+        class="rlc-bar"
+        data-searching={searching ? 'true' : undefined}
+        // Quanto da espera estimada já passou (0 a 1): a linha de progresso no fundo da pílula.
+        style={searching && search?.estimatedQueueTime ? { '--queue-p': Math.min(1, clock / search.estimatedQueueTime).toFixed(3) } : undefined}
+      >
         {/* Seletor de modo só com o emblema (o nome fica no balão): não encolhe até sumir com a barra cheia. */}
         {onTitle && !searching ? (
           <button type="button" class="rlc-bar-mode" aria-label={`${t('changeMode')}: ${title}`} title={title} onClick={onTitle}>
