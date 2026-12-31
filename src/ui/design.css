@@ -438,3 +438,10 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 /* 29. As palavras ficam no meio da barra de verdade: os dois lados têm a mesma largura, com ou sem o botão da esquerda. */
 #rlc-root .rlc-app .rlc-rail { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); padding: 0 20px; }
 #rlc-root .rlc-app .rlc-rail-end { justify-self: end; margin-right: 160px; } /* os botões da janela */
+
+/* 30. O chat da sala abre acima dos botões (Sair, Encontrar partida), sem cobri-los. */
+#rlc-root .rlc-app[data-screen="lobby"] .rlc-ctx { bottom: 92px; }
+
+/* 31. Clássico: quando a arte da coluna é a mesma do fundo, a coluna deixa o fundo aparecer, em vez de repetir a imagem deslocada. */
+#rlc-root .rlc-app .rlc-lobby[data-style="classic"] .rlc-stage > .rlc-col[data-same-bg] { background: transparent; }
+#rlc-root .rlc-app .rlc-lobby[data-style="classic"] .rlc-col[data-same-bg] > .rlc-col-splash { display: none; }

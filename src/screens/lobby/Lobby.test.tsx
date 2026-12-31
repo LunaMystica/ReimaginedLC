@@ -1,3 +1,4 @@
+import { shownBackground } from '../../shell/useBackground';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -232,6 +233,20 @@ test('splash do perfil vira camada de fundo da coluna', async () => {
   const cols = root.querySelectorAll<HTMLElement>('.rlc-col');
   expect(cols[2]!.querySelector<HTMLElement>('.rlc-col-splash')!.style.backgroundImage).toContain('/lol-game-data/assets/ASSETS/annie_1.jpg');
   expect(cols[1]!.querySelector('.rlc-col-splash')).toBeNull();
+});
+
+test('a coluna com a mesma arte do fundo fica marcada, para não desenhar a imagem duas vezes', async () => {
+  const lcu = withSignals({});
+  lcu.profile = async () => ({ backgroundSkinId: 1001 });
+  lcu.game = { ...lcu.game, splash: async () => '/arte.jpg' };
+  shownBackground.value = '/arte.jpg';
+  mount(lcu);
+  await settle();
+  await settle();
+  expect(root.querySelector('.rlc-col[data-local="true"]')!.getAttribute('data-same-bg')).toBe('true');
+  act(() => void (shownBackground.value = '/outra.jpg'));
+  expect(root.querySelector('.rlc-col[data-local="true"]')!.hasAttribute('data-same-bg')).toBe(false);
+  shownBackground.value = null;
 });
 
 test('sem summonerName (Riot ID), a coluna mostra o nome buscado pelo puuid', async () => {

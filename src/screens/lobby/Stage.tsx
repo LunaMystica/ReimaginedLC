@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../../i18n';
+import { shownBackground } from '../../shell/useBackground';
 import type { Lcu } from '../../lcu';
 import type { LolLobbyLobbyInvitationDto, LolLobbyLobbyParticipantDto } from '../../lcu/types';
 import { Rank } from '../../ui/Rank';
@@ -81,7 +82,7 @@ export function Column({ member, profile, name, splash: splashOf, isLocal = fals
   // Quem ainda não pode entrar na fila (atualizando, com o client ocupado) fica apagado com reticências no meio.
   const waiting = member.ready === false && !member.isBot && !searching;
   return (
-    <div class="rlc-col" data-local={isLocal ? 'true' : undefined} data-unready={waiting ? 'true' : undefined}>
+    <div class="rlc-col" data-same-bg={splash && splash === shownBackground.value ? 'true' : undefined} data-local={isLocal ? 'true' : undefined} data-unready={waiting ? 'true' : undefined}>
       {waiting ? (
         <span class="rlc-col-wait" role="status" aria-label={t('socNotReady')} title={t('socNotReady')}>
           <i />

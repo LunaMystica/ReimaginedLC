@@ -1,3 +1,4 @@
+import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Lcu } from '../lcu';
 import { getJson } from '../screens/profile/data';
@@ -16,6 +17,9 @@ export interface CustomBg {
   /** Fundo do auxiliar que não carregou: procura o auxiliar de novo (código novo) e tenta outra vez. */
   retry?: () => void;
 }
+
+/** Endereço do fundo personalizado na tela agora: quem desenha a mesma arte usa isto para não repeti-la deslocada. */
+export const shownBackground = signal<string | null>(null);
 
 /** Fundo personalizado da tela, ou null para usar o do tema. Arquivos do usuário viram URL de objeto. */
 export function useBackground(lcu: Lcu, screen: string): CustomBg | null {
@@ -71,5 +75,6 @@ export function useBackground(lcu: Lcu, screen: string): CustomBg | null {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [key]);
+  useEffect(() => void (shownBackground.value = result?.src ?? null), [result]);
   return result;
 }
