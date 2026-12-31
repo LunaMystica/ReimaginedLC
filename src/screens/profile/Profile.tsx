@@ -265,7 +265,25 @@ export function GameSwitch({ menu }: { menu?: QueueMenu }) {
   );
 }
 
-function History({ lcu, puuid, ranked, matches }: { lcu: Lcu; puuid: string; ranked: Ranked; matches: Game[] | null }) {
+/** Meu histórico completo (o mesmo do perfil) na tela de Histórico, com um botão de op.gg por partida. */
+export function MyHistory({ lcu, puuid, onOpgg }: { lcu: Lcu; puuid: string; onOpgg: (gameId: number) => void }) {
+  const id = encodeURIComponent(puuid);
+  const ranked = useFetched<Ranked>(`/lol-ranked/v1/ranked-stats/${id}`);
+  const [matches, setMatches] = useState<Game[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    setMatches(null);
+    void getJson<{ games?: { games?: Game[] } }>(`/lol-match-history/v1/products/lol/${id}/matches`).then((r) => live && setMatches(r?.games?.games ?? []));
+    return () => void (live = false);
+  }, [id]);
+  return (
+    <div class="rlc-pf-sheet rlc-my-history">
+      <History lcu={lcu} puuid={puuid} ranked={ranked} matches={matches} onOpgg={onOpgg} />
+    </div>
+  );
+}
+
+function History({ lcu, puuid, ranked, matches, onOpgg }: { lcu: Lcu; puuid: string; ranked: Ranked; matches: Game[] | null; onOpgg?: (gameId: number) => void }) {
   const head = (menu?: QueueMenu) => <GameSwitch menu={menu} />;
   const icons = useIcons(lcu);
   const games = matches ?? [];
@@ -299,7 +317,7 @@ function History({ lcu, puuid, ranked, matches }: { lcu: Lcu; puuid: string; ran
                   const p = mine(g, puuid);
                   const champ = icons.champions.get(p?.championId ?? 0);
                   const lane = laneOf(g, p);
-                  return (
+                  const row = (
                     <button
                       type="button"
                       key={g.gameId}
@@ -328,6 +346,16 @@ function History({ lcu, puuid, ranked, matches }: { lcu: Lcu; puuid: string; ran
                       {p ? <ItemSlots icons={icons} p={p} /> : <span />}
                       <small class="rlc-mh-time">{formatClock(g.gameDuration)}</small>
                     </button>
+                  );
+                  if (!onOpgg) return row;
+                  // Fora da linha: um botão não pode ficar dentro de outro.
+                  return (
+                    <div key={g.gameId} class="rlc-mh-item">
+                      {row}
+                      <button type="button" class="rlc-button rlc-mh-opgg" title={`${t('lvPlayers')} · op.gg`} onClick={() => onOpgg(g.gameId)}>
+                        op.gg
+                      </button>
+                    </div>
                   );
                 })}
               </div>

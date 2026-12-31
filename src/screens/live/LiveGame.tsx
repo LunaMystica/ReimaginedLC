@@ -1,11 +1,10 @@
-import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { locale, t } from '../../i18n';
+import { t } from '../../i18n';
 import type { Lcu } from '../../lcu';
 import { Rank, statsOf } from '../../ui/Rank';
 import type { Champion } from '../../data/gamedata';
-import { queueLabel } from '../modes/queues';
 import { getJson, type Game } from '../profile/data';
+import { MyHistory } from '../profile/Profile';
 
 interface Player {
   puuid?: string;
@@ -200,97 +199,6 @@ function Row({ player, info, champion, queueId, region, open, duo, seen }: { duo
   );
 }
 
-interface Named {
-  participantId: number;
-  teamId: number;
-  riotId: string;
-}
-
-/** Os jogadores de uma partida passada, com atalho para o op.gg de cada um e de cada time. */
-function Players({ gameId, region, open }: { gameId: number; region: string; open: (url: string) => unknown }) {
-  const [list, setList] = useState<Named[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    void getJson<Game>(`/lol-match-history/v1/games/${gameId}`).then((g) => {
-      if (!live) return;
-      const team = new Map((g?.participants ?? []).map((p) => [p.participantId, p.teamId]));
-      setList((g?.participantIdentities ?? []).map(({ participantId, player }) => ({ participantId, teamId: team.get(participantId) ?? 0, riotId: player.gameName ? `${player.gameName}#${player.tagLine ?? ''}` : '' })));
-    });
-    return () => void (live = false);
-  }, [gameId]);
-  if (!list) return <p class="rlc-muted">…</p>;
-  return (
-    <div class="rlc-hist-players">
-      {[...new Set(list.map((p) => p.teamId))].map((team) => {
-        const side = list.filter((p) => p.teamId === team);
-        const ids = side.filter((p) => p.riotId).map((p) => p.riotId);
-        return (
-          <div key={team}>
-            {side.map((p) => (p.riotId ? <button type="button" key={p.participantId} class="rlc-button" onClick={() => open(opggUrl(region, [p.riotId]))}>{p.riotId}</button> : <span key={p.participantId} class="rlc-muted">{t('lvHidden')}</span>))}
-            {ids.length > 1 ? <button type="button" class="rlc-button" data-variant="pill" onClick={() => open(opggUrl(region, ids))}>{t('lvAll')}</button> : null}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Minhas últimas partidas, quando não há jogo em andamento. */
-function History({ lcu, champions, region, open }: { lcu: Lcu; champions: Map<number, Champion>; region: string; open: (url: string) => unknown }) {
-  const me = lcu.chatMe.value.data?.puuid;
-  const [games, setGames] = useState<Game[] | null>(null);
-  const [expanded, setExpanded] = useState<number | null>(null);
-  const [mode, setMode] = useState('');
-  const [champ, setChamp] = useState('');
-  useEffect(() => {
-    if (!me) return;
-    let live = true;
-    void getJson<{ games?: { games?: Game[] } }>(`/lol-match-history/v1/products/lol/${me}/matches?begIndex=0&endIndex=49`).then((r) => live && setGames(r?.games?.games ?? []));
-    return () => void (live = false);
-  }, [me]);
-  if (!games) return <p class="rlc-muted">…</p>;
-  if (!games.length) return <p class="rlc-muted">{t('lvNoHistory')}</p>;
-  const queueOf = (id: number) => lcu.queues.value.data?.find((q) => q.id === id);
-  const modeName = (g: Game) => {
-    const q = queueOf(g.queueId);
-    return q ? queueLabel(q) : (g.gameMode ?? '');
-  };
-  const champName = (g: Game) => champions.get(g.participants[0]?.championId ?? 0)?.name ?? '';
-  const names = (of: (g: Game) => string) => [...new Set(games.map(of).filter(Boolean))].sort();
-  const shown = games.filter((g) => (!mode || modeName(g) === mode) && (!champ || champName(g) === champ)).sort((a, b) => b.gameCreation - a.gameCreation);
-  return (
-    <div class="rlc-hist">
-      <div class="rlc-hist-filters">
-        {([[mode, setMode, names(modeName), 'lvAllModes'], [champ, setChamp, names(champName), 'lvAllChamps']] as const).map(([value, set, options, all]) => (
-          <select key={all} class="rlc-vt-select" aria-label={t(all)} value={value} onChange={(e) => set(e.currentTarget.value)}>
-            <option value="">{t(all)}</option>
-            {options.map((o) => <option key={o} value={o}>{o}</option>)}
-          </select>
-        ))}
-      </div>
-      {shown.map((g) => {
-        const x = pastOf(g);
-        if (!x) return null;
-        return (
-          <Fragment key={g.gameId}>
-            <button type="button" class="rlc-hist-row" data-win={x.win ? 'true' : undefined} aria-expanded={expanded === g.gameId} title={`${t('lvPlayers')} · op.gg`} onClick={() => setExpanded(expanded === g.gameId ? null : g.gameId)}>
-              <img src={`/lol-game-data/assets/v1/champion-icons/${x.championId}.png`} alt="" />
-              <strong>{t(x.win ? 'lvWin' : 'lvLoss')}</strong>
-              <span>
-                {champions.get(x.championId)?.name ?? ''} <small>{modeName(g)}</small>
-              </span>
-              <span>{`${x.k} / ${x.d} / ${x.a}`}</span>
-              <small>{`${Math.round(g.gameDuration / 60)} min · ${new Date(g.gameCreation).toLocaleDateString(locale(), { day: '2-digit', month: 'short' })}`}</small>
-              <span class="rlc-hist-caret" aria-hidden="true">▾</span>
-            </button>
-            {expanded === g.gameId ? <Players gameId={g.gameId} region={region} open={open} /> : null}
-          </Fragment>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Jogadores da partida em andamento, com dados do próprio client e atalho para o op.gg. Nomes ocultos ficam ocultos. */
 export function LiveGame({ lcu, open = openLink }: { lcu: Lcu; open?: (url: string) => unknown }) {
   const teams = teamsOf(lcu);
@@ -327,8 +235,14 @@ export function LiveGame({ lcu, open = openLink }: { lcu: Lcu; open?: (url: stri
   const groups = premades(teams.map((l) => l.flatMap((p) => (p.puuid ? [p.puuid] : []))), past);
   const me = mine?.puuid ?? '';
   const search = () => query.includes('#') && open(opggUrl(reg, [query.trim()]));
+  // O op.gg não tem link por partida a partir do client: abre a busca com todos os jogadores daquele jogo (nomes ocultos ficam de fora).
+  const openGame = async (gameId: number) => {
+    const game = await getJson<Game>(`/lol-match-history/v1/games/${gameId}`);
+    const names = (game?.participantIdentities ?? []).flatMap(({ player }) => (player.gameName ? [`${player.gameName}#${player.tagLine ?? ''}`] : []));
+    if (names.length) open(opggUrl(reg, names));
+  };
   return (
-    <section class="rlc-live">
+    <section class="rlc-live" data-history={playing ? undefined : 'true'}>
       <div class="rlc-live-head">
         <h2>{t(playing ? 'navLive' : 'navHistory')}</h2>
         <div class="rlc-live-search">
@@ -338,7 +252,7 @@ export function LiveGame({ lcu, open = openLink }: { lcu: Lcu; open?: (url: stri
           {ids.length > 1 ? <button type="button" class="rlc-button" data-variant="primary" onClick={() => open(opggUrl(reg, ids))}>{t('lvAll')}</button> : null}
         </div>
       </div>
-      {playing ? null : <History lcu={lcu} champions={champions} region={reg} open={open} />}
+      {!playing && me ? <MyHistory lcu={lcu} puuid={me} onOpgg={(gameId) => void openGame(gameId)} /> : null}
       {/* Mais de 10 jogadores (Arena): a LCU não diz os trios, então é uma grade compacta só, sem lados azul e vermelho. */}
       <div class="rlc-live-teams" data-many={many ? 'true' : undefined}>
         {(many ? [teams.flat()] : teams).map((list, i) =>

@@ -141,7 +141,6 @@
 }
 
 /* 7. Cartões: um só estilo */
-#rlc-root .rlc-live-row, #rlc-root .rlc-hist-row,
 #rlc-root .rlc-st-group, #rlc-root .rlc-st-bg, #rlc-root .rlc-st-card, #rlc-root .rlc-st-tile,
 #rlc-root .rlc-cv-stats div, #rlc-root .rlc-pf-panel, #rlc-root .rlc-dialog, #rlc-root .rlc-invite,
 #rlc-root .rlc-sto-tile, #rlc-root .rlc-ev-mission, #rlc-root .rlc-menu {
@@ -305,14 +304,6 @@
 #rlc-root .rlc-live-who .rlc-rank img { width: 14px; height: 14px; }
 #rlc-root .rlc-live-form { text-align: right; color: var(--rlc-color-textMuted); }
 #rlc-root .rlc-live-search { display: flex; gap: 8px; }
-#rlc-root .rlc-hist { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 980px; margin: 0 auto; }
-#rlc-root .rlc-hist-row { display: grid; grid-template-columns: 40px 90px minmax(0, 1fr) auto auto auto; align-items: center; gap: 14px; padding: 6px 12px; border-left: 4px solid var(--rlc-color-teamRed, #e8788a); }
-#rlc-root .rlc-hist-row[data-win="true"] { border-left-color: var(--rlc-color-teamBlue, rgba(90, 160, 255, 1)); }
-#rlc-root .rlc-hist-row > img { width: 40px; height: 40px; border-radius: 50%; }
-#rlc-root .rlc-hist-row small { color: var(--rlc-color-textMuted); }
-#rlc-root .rlc-hist-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 4px 24px; padding: 8px 12px; }
-#rlc-root .rlc-hist-players > div { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-#rlc-root .rlc-hist-players .rlc-button { min-height: 28px; padding: 0 10px; font-size: 12px; }
 /* 22. Partida ao vivo: maestria, sequência e marcas; filtros do histórico */
 #rlc-root .rlc-live-row { min-height: 72px; }
 #rlc-root .rlc-live-mastery { font-weight: 600; color: var(--rlc-color-text); }
@@ -322,7 +313,6 @@
 #rlc-root .rlc-live-tags { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 #rlc-root .rlc-live-tags em { padding: 0 6px; border-radius: var(--rlc-radius-pill); background: var(--ui-muted); font-size: 11px; font-style: normal; color: var(--rlc-color-text); }
 #rlc-root .rlc-live-tags em[data-group] { background: var(--ui-active); }
-#rlc-root .rlc-hist-filters { display: flex; justify-content: flex-end; gap: 8px; }
 #rlc-root .rlc-live-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 2px; }
 #rlc-root .rlc-live-foot .rlc-live-dots, #rlc-root .rlc-live-foot .rlc-live-tags { margin: 0; }
 
@@ -373,12 +363,6 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-profile .rlc-pf-menu button[data-pill="true"] { color: var(--rlc-color-text); }
 
 /* 25. Histórico: a linha toda abre os jogadores. Chat da sala opaco, para o cartão de baixo não aparecer através dele. */
-#rlc-root button.rlc-hist-row { width: 100%; border-width: 1px 1px 1px 4px; border-style: solid; border-color: var(--rlc-color-border); border-left-color: var(--rlc-color-teamRed, #e8788a); color: var(--rlc-color-text); font: inherit; text-align: left; cursor: pointer; }
-#rlc-root button.rlc-hist-row[data-win="true"] { border-left-color: var(--rlc-color-teamBlue, #7fb4ff); }
-#rlc-root button.rlc-hist-row:hover { background: var(--ui-muted); }
-#rlc-root button.rlc-hist-row:focus-visible { outline: 2px solid var(--rlc-color-accent); outline-offset: 2px; }
-#rlc-root .rlc-hist-caret { color: var(--rlc-color-textMuted); transition: transform 0.2s ease; }
-#rlc-root .rlc-hist-row[aria-expanded="true"] .rlc-hist-caret { transform: rotate(180deg); }
 #rlc-root .rlc-ctx { background: var(--ui-nav); }
 
 /* 26. Ações da sala sem caixa em volta, em todos os estilos: botões soltos no centro; na fila, cronômetro grande e Cancelar embaixo. */
@@ -473,25 +457,21 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
   #rlc-root:not([data-motion="reduced"]) .rlc-live { animation: rlc-ux-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 
   /* Listas entram em cascata */
-  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :not(.rlc-hist-filters),
   #rlc-root:not([data-motion="reduced"]) .rlc-live-row { animation: rlc-ux-in 0.35s ease backwards; }
-  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(3), #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(2) { animation-delay: 0.04s; }
-  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(4), #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(3) { animation-delay: 0.08s; }
-  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(5), #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(4) { animation-delay: 0.12s; }
-  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(6), #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(5) { animation-delay: 0.16s; }
-  #rlc-root:not([data-motion="reduced"]) .rlc-hist > :nth-child(n + 7) { animation-delay: 0.2s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(2) { animation-delay: 0.04s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(3) { animation-delay: 0.08s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(4) { animation-delay: 0.12s; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-live-row:nth-of-type(5) { animation-delay: 0.16s; }
 
   /* Botões: sobem um pouco ao passar o mouse, afundam ao clicar */
   #rlc-root:not([data-motion="reduced"]) .rlc-button,
   #rlc-root:not([data-motion="reduced"]) .rlc-col-invite,
-  #rlc-root:not([data-motion="reduced"]) .rlc-rail-item,
-  #rlc-root:not([data-motion="reduced"]) .rlc-hist-row { transition: translate 0.16s ease, scale 0.12s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease; }
+  #rlc-root:not([data-motion="reduced"]) .rlc-rail-item { transition: translate 0.16s ease, scale 0.12s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease; }
   #rlc-root:not([data-motion="reduced"]) .rlc-button:hover:not(:disabled),
   #rlc-root:not([data-motion="reduced"]) .rlc-col-invite:hover { translate: 0 -2px; filter: brightness(1.08); }
   #rlc-root:not([data-motion="reduced"]) .rlc-button:active:not(:disabled),
   #rlc-root:not([data-motion="reduced"]) .rlc-col-invite:active,
   #rlc-root:not([data-motion="reduced"]) .rlc-rail-item:active { scale: 0.96; }
-  #rlc-root:not([data-motion="reduced"]) .rlc-hist-row:hover { translate: 4px 0; }
 
   /* Ação principal: brilho ao passar o mouse; reflexo de tempos em tempos no lobby */
   #rlc-root .rlc-button[data-variant="primary"]:hover:not(:disabled) { box-shadow: 0 6px 22px rgba(var(--my-accent-rgb, 244, 144, 196), 0.45); }
@@ -571,7 +551,6 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 
 /* Cartões: um fio de luz em cima e sombra embaixo; no mouse, borda e brilho rosa */
 #rlc-root .rlc-app .rlc-live-row,
-#rlc-root .rlc-app .rlc-hist-row,
 #rlc-root .rlc-app .rlc-st-card,
 #rlc-root .rlc-app .rlc-st-group,
 #rlc-root .rlc-app .rlc-pf-panel,
@@ -599,8 +578,6 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-app .rlc-modes .rlc-mode-card[aria-pressed="true"],
 #rlc-root .rlc-app .rlc-modes .rlc-queue-chip[aria-pressed="true"] { border-color: var(--rlc-color-accent); box-shadow: 0 0 26px rgba(var(--my-accent-rgb, 244, 144, 196), 0.4), inset 0 0 30px rgba(var(--my-accent-rgb, 244, 144, 196), 0.12); }
 
-/* No histórico a faixa da esquerda (vitória ou derrota) continua com a cor dela */
-#rlc-root .rlc-app .rlc-hist-row:hover { border-top-color: rgba(var(--my-accent-rgb, 244, 144, 196), 0.65); border-right-color: rgba(var(--my-accent-rgb, 244, 144, 196), 0.65); border-bottom-color: rgba(var(--my-accent-rgb, 244, 144, 196), 0.65); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), 0 0 16px rgba(var(--my-accent-rgb, 244, 144, 196), 0.25); }
 
 /* Botão principal e aba ativa */
 #rlc-root .rlc-app .rlc-button[data-variant="primary"]:not(:disabled) { background-color: var(--rlc-color-accent); box-shadow: 0 4px 18px rgba(var(--my-accent-rgb, 244, 144, 196), 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
@@ -630,7 +607,6 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-live-row,
-  #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-hist-row,
   #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-sto-tile,
   #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-st-card,
   #rlc-root:not([data-motion="reduced"]) .rlc-app .rlc-st-group,
@@ -722,8 +698,6 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-app .rlc-cs-champ-name:not([data-empty]) { text-shadow: none; filter: drop-shadow(0 0 10px rgba(var(--my-accent-rgb, 244, 144, 196), 0.85)) drop-shadow(0 0 24px rgba(183, 166, 245, 0.6)); }
 /* A entrada em varredura deixava um clip-path na caixa, cortando o brilho num retângulo: sem "forwards", o recorte sai quando ela acaba. */
 #rlc-root .rlc-app .rlc-pg-result { animation-fill-mode: backwards; text-shadow: 0 0 18px rgba(var(--my-accent-rgb, 244, 144, 196), 0.55), 0 0 48px rgba(183, 166, 245, 0.45); }
-#rlc-root .rlc-app .rlc-hist-row > strong { color: var(--rlc-color-loss); text-shadow: 0 0 10px rgba(232, 120, 138, 0.7); }
-#rlc-root .rlc-app .rlc-hist-row[data-win="true"] > strong { color: var(--rlc-color-win); text-shadow: 0 0 10px rgba(127, 180, 255, 0.8); }
 
 @media (prefers-reduced-motion: no-preference) {
   #rlc-root:not([data-motion="reduced"]) .rlc-readycheck[data-anim] h2 { animation: rlc-ux-text 2.4s linear infinite; }
@@ -755,3 +729,14 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-readycheck[data-style="iris"] .rlc-button[data-variant="primary"] { border-radius: var(--rlc-radius-pill); }
 /* O contorno do tempo é só um anel: nunca cobre o botão, mesmo quando ele cria uma camada própria. */
 #rlc-root .rlc-readycheck[data-style="iris"] .rlc-button[data-variant="primary"]::before { padding: 5px; -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor; }
+
+/* 44. Histórico: o mesmo quadro do perfil, ocupando a tela, com o op.gg ao lado de cada partida. */
+#rlc-root .rlc-live[data-history] { overflow: hidden; padding-bottom: 0; }
+#rlc-root .rlc-my-history { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#rlc-root .rlc-my-history > .rlc-md { flex: 1; min-height: 0; overflow: auto; padding-bottom: 20px; }
+#rlc-root .rlc-mh-item { display: flex; align-items: stretch; gap: 6px; }
+#rlc-root .rlc-mh-item > .rlc-mh-row { flex: 1; min-width: 0; }
+#rlc-root .rlc-app .rlc-mh-item > .rlc-mh-opgg { flex: none; height: auto; padding: 0 12px; }
+#rlc-root .rlc-app .rlc-mh-result > b { color: var(--rlc-color-win); text-shadow: 0 0 10px rgba(127, 180, 255, 0.8); }
+#rlc-root .rlc-app .rlc-mh-row[data-win="false"] .rlc-mh-result > b { color: var(--rlc-color-loss); text-shadow: 0 0 10px rgba(232, 120, 138, 0.7); }
+#rlc-root .rlc-app .rlc-my-history .rlc-mh-row:hover { box-shadow: inset 0 0 0 1px rgba(var(--my-accent-rgb, 244, 144, 196), 0.65), 0 0 16px rgba(var(--my-accent-rgb, 244, 144, 196), 0.25); }
