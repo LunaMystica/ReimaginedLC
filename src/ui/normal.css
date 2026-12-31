@@ -231,7 +231,9 @@
 #rlc-root .rlc-live-row .rlc-button { padding: 4px 10px; font-size: 12px; }
 #rlc-root .rlc-live-who, #rlc-root .rlc-live-form { display: flex; flex-direction: column; min-width: 0; font-size: 12px; }
 #rlc-root .rlc-live-who strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#rlc-root .rlc-live-who .rlc-rank { font-size: 11px; }
+#rlc-root .rlc-live-who .rlc-rank { font-size: 11px; min-height: 16px; }
+/* Todas as linhas com a mesma altura, carregando ou sem elo. */
+#rlc-root .rlc-live-row { min-height: 62px; }
 #rlc-root .rlc-live-who .rlc-rank img { width: 14px; height: 14px; }
 #rlc-root .rlc-live-form { text-align: right; color: var(--rlc-color-textMuted); }
 #rlc-root .rlc-live-search { display: flex; gap: 8px; }

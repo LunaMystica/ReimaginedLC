@@ -106,7 +106,7 @@ function Row({ player, info, champion, queueId, region, open }: { player: Player
       <div class="rlc-live-who">
         <strong>{info ? info.riotId : info === null ? t('lvHidden') : '…'}</strong>
         <span class="rlc-muted">{champion}</span>
-        {info ? <Rank puuid={player.puuid} queue="RANKED_SOLO_5x5" /> : null}
+        {info ? <Rank puuid={player.puuid} queue="RANKED_SOLO_5x5" empty={t('unranked')} /> : null}
       </div>
       <div class="rlc-live-form">
         {list.length ? (

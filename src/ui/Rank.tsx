@@ -49,7 +49,7 @@ export const statsOf = (puuid: string) => {
 };
 
 /** Elo do jogador na fila: `{ícone} • {elo} {PDL}`. Some quando a fila não tem elo ou o jogador não tem classificação. */
-export function Rank({ puuid, queue }: { puuid: string | undefined; queue: string | null }) {
+export function Rank({ puuid, queue, empty }: { puuid: string | undefined; queue: string | null; empty?: string }) {
   const [e, setE] = useState<Entry | null>(null);
   useEffect(() => {
     setE(null);
@@ -61,7 +61,7 @@ export function Rank({ puuid, queue }: { puuid: string | undefined; queue: strin
     };
   }, [puuid, queue]);
   const label = tierLabel(e?.tier, e?.division);
-  if (!e || !label) return null;
+  if (!e || !label) return empty ? <span class="rlc-rank">{`• ${empty}`}</span> : null;
   return (
     <span class="rlc-rank" title={label}>
       <img src={crestUrl(e.tier!)} alt="" />
