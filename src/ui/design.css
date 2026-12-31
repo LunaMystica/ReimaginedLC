@@ -26,9 +26,9 @@
   --rlc-radius-md: 12px !important;
   --rlc-radius-pill: 999px !important;
   --rlc-blur-surface: 0px !important;
-  --rlc-font-display: "RLC Title", Georgia, serif !important;
-  --rlc-font-body: "RLC Text", "Segoe UI", Arial, sans-serif !important;
-  --rlc-font-displayWeight: 400 !important;
+  --rlc-font-display: "LoL Display", "Beaufort for LOL", "RLC Title", Georgia, serif !important;
+  --rlc-font-body: "LoL Body", "Spiegel", "RLC Text", "Segoe UI", Arial, sans-serif !important;
+  --rlc-font-displayWeight: 700 !important;
   --ui-nav: var(--rlc-color-bar, #131527);
   --ui-field: var(--rlc-color-field, #15172a);
   --ui-fieldLine: var(--rlc-color-fieldLine, #34365a);
@@ -740,3 +740,31 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-app .rlc-mh-result > b { color: var(--rlc-color-win); text-shadow: 0 0 10px rgba(127, 180, 255, 0.8); }
 #rlc-root .rlc-app .rlc-mh-row[data-win="false"] .rlc-mh-result > b { color: var(--rlc-color-loss); text-shadow: 0 0 10px rgba(232, 120, 138, 0.7); }
 #rlc-root .rlc-app .rlc-my-history .rlc-mh-row:hover { box-shadow: inset 0 0 0 1px rgba(var(--my-accent-rgb, 244, 144, 196), 0.65), 0 0 16px rgba(var(--my-accent-rgb, 244, 144, 196), 0.25); }
+
+/* 45. Identidade do client: fontes do próprio League (já carregadas nele, nada é copiado), caixa alta nos títulos, abas
+   e botões, e o botão principal na forma do client (moldura fina, base curva, fundo escuro com a cor de destaque). */
+#rlc-root .rlc-app h2, #rlc-root .rlc-app .rlc-rail-tabs .rlc-rail-item { text-transform: uppercase; letter-spacing: 0.05em; }
+#rlc-root .rlc-app .rlc-rail-tabs .rlc-rail-item { font-family: var(--rlc-font-display); }
+#rlc-root .rlc-app .rlc-rail-start .rlc-rail-item,
+#rlc-root .rlc-app .rlc-button[data-variant="primary"],
+#rlc-root .rlc-app .rlc-lobby .rlc-bar-end .rlc-button[data-variant="primary"] {
+  border: 2px solid var(--rlc-color-accent);
+  border-radius: 3px 3px 28px 28px / 3px 3px 11px 11px;
+  background: linear-gradient(180deg, rgba(10, 14, 28, 0.94) 35%, rgba(var(--my-accent-rgb, 244, 144, 196), 0.5)), var(--rlc-color-bg);
+  color: var(--rlc-color-text);
+  font-family: var(--rlc-font-display);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: none;
+  box-shadow: inset 0 -6px 14px -6px var(--rlc-color-accent), 0 0 16px rgba(var(--my-accent-rgb, 244, 144, 196), 0.3);
+}
+#rlc-root .rlc-app .rlc-rail-start .rlc-rail-item:hover,
+#rlc-root .rlc-app .rlc-button[data-variant="primary"]:hover:not(:disabled),
+#rlc-root .rlc-app .rlc-lobby .rlc-bar-end .rlc-button[data-variant="primary"]:hover:not(:disabled) {
+  color: var(--rlc-color-text);
+  filter: brightness(1.25);
+  box-shadow: inset 0 -12px 20px -6px var(--rlc-color-accent), 0 0 24px rgba(var(--my-accent-rgb, 244, 144, 196), 0.55);
+}
+#rlc-root .rlc-app .rlc-button[data-variant="primary"]:disabled,
+#rlc-root .rlc-app .rlc-lobby .rlc-bar-end .rlc-button[data-variant="primary"]:disabled { border-color: var(--rlc-color-border); box-shadow: none; color: var(--rlc-color-textMuted); }

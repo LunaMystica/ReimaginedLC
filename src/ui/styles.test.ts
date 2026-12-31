@@ -140,7 +140,7 @@ test('movimento extra: só sem "reduzir movimento" no sistema, e sem transform (
   const css = readFileSync('src/ui/design.css', 'utf8');
   const motion = css.slice(css.indexOf('/* 35.'));
   expect(motion).toContain('@media (prefers-reduced-motion: no-preference)');
-  expect(motion).not.toMatch(/\btransform:/);
+  expect(motion).not.toMatch(/(?<![-\w])transform:/);
 });
 
 test('brilho no texto não vira retângulo: o resultado solta o recorte da entrada e nomes com overflow usam filtro', () => {
