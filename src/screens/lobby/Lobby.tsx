@@ -192,14 +192,18 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
         </div>
       );
     } else {
-      const slots = Array.from({ length: Math.max(config.maxLobbySize, data.members.length) }, (_, i) => data.members[i] ?? null);
+      const size = Math.max(config.maxLobbySize, data.members.length);
+      // A minha vaga fica sempre no meio; os outros se espalham para os lados, e as vagas livres completam.
+      const order = centreOut(size);
+      const slots: Array<(typeof data.members)[number] | null> = Array(size).fill(null);
+      [...data.members].sort((x, y) => Number(isLocal(y)) - Number(isLocal(x))).forEach((m, i) => (slots[order[i]!] = m));
       // Convidados que ainda não responderam aparecem nas primeiras vagas livres, como no client da Riot; o Convidar
       // continua na vaga (pode haver mais convites que vagas).
       const pending = (data.invitations ?? []).filter((v) => v.state === 'Pending' && !data.members.some((m) => m.puuid === v.toPuuid));
       stage = (
         <Stage>
           {slots.map((m, i) => {
-            const invite = pending[i - data.members.length];
+            const invite = pending[order.indexOf(i) - data.members.length];
             return column(
               m,
               `empty-${i}`,
@@ -294,6 +298,12 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
   );
 }
 
+/** Posições de um palco de `size` vagas, do meio para os lados: 5 → 2, 1, 3, 0, 4. */
+export function centreOut(size: number): number[] {
+  const mid = Math.floor(size / 2);
+  return Array.from({ length: size }, (_, i) => mid + (i % 2 ? -1 : 1) * Math.ceil(i / 2));
+}
+
 /** Emblema do modo do lobby: pelo grupo da fila; sem a fila na lista (ainda carregando), pelo `gameMode`. */
 export function lobbyEmblem(lcu: Lcu): ModeGroupId {
   const config = lcu.lobby.value.data?.gameConfig;
@@ -336,7 +346,7 @@ export function LobbyBar({ lcu, title, subtitle, onTitle, leader, partyType, sta
           {error.penaltyTimeRemaining > 0 ? <strong> {formatClock(error.penaltyTimeRemaining)}</strong> : null}
         </div>
       ) : null}
-      <div class="rlc-bar">
+      <div class="rlc-bar" data-searching={searching ? 'true' : undefined}>
         {/* Seletor de modo só com o emblema (o nome fica no balão): não encolhe até sumir com a barra cheia. */}
         {onTitle && !searching ? (
           <button type="button" class="rlc-bar-mode" aria-label={`${t('changeMode')}: ${title}`} title={title} onClick={onTitle}>

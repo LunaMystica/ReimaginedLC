@@ -265,7 +265,7 @@ function History({ lcu, champions, region, open }: { lcu: Lcu; champions: Map<nu
         if (!x) return null;
         return (
           <Fragment key={g.gameId}>
-            <div class="rlc-hist-row" data-win={x.win ? 'true' : undefined}>
+            <button type="button" class="rlc-hist-row" data-win={x.win ? 'true' : undefined} aria-expanded={expanded === g.gameId} title={`${t('lvPlayers')} · op.gg`} onClick={() => setExpanded(expanded === g.gameId ? null : g.gameId)}>
               <img src={`/lol-game-data/assets/v1/champion-icons/${x.championId}.png`} alt="" />
               <strong>{t(x.win ? 'lvWin' : 'lvLoss')}</strong>
               <span>
@@ -273,10 +273,8 @@ function History({ lcu, champions, region, open }: { lcu: Lcu; champions: Map<nu
               </span>
               <span>{`${x.k} / ${x.d} / ${x.a}`}</span>
               <small>{`${Math.round(g.gameDuration / 60)} min · ${new Date(g.gameCreation).toLocaleDateString(locale(), { day: '2-digit', month: 'short' })}`}</small>
-              <button type="button" class="rlc-button" aria-expanded={expanded === g.gameId} onClick={() => setExpanded(expanded === g.gameId ? null : g.gameId)}>
-                {`${t('lvPlayers')} · op.gg`}
-              </button>
-            </div>
+              <span class="rlc-hist-caret" aria-hidden="true">▾</span>
+            </button>
             {expanded === g.gameId ? <Players gameId={g.gameId} region={region} open={open} /> : null}
           </Fragment>
         );

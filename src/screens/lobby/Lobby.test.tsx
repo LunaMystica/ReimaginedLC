@@ -55,10 +55,18 @@ test('uma coluna por vaga: membros com nome e posições, vagas vazias com convi
   mount(withSignals({}));
   const cols = root.querySelectorAll('.rlc-col');
   expect(cols).toHaveLength(5);
-  expect(cols[0]!.textContent).toContain('Fulano');
-  expect([...cols[0]!.querySelectorAll('.rlc-pos svg')].map((i) => i.getAttribute('data-role'))).toEqual(['MIDDLE', 'TOP']);
+  expect(cols[2]!.textContent).toContain('Fulano');
+  expect([...cols[2]!.querySelectorAll('.rlc-pos svg')].map((i) => i.getAttribute('data-role'))).toEqual(['MIDDLE', 'TOP']);
   expect(cols[1]!.textContent).toContain('Zeca');
-  expect([...cols].slice(2).every((c) => c.textContent?.includes('Convidar'))).toBe(true);
+  expect([0, 3, 4].every((i) => cols[i]!.textContent?.includes('Convidar'))).toBe(true);
+});
+
+test('a minha coluna fica no meio, mesmo sem ser o primeiro da sala', () => {
+  mount(withSignals({ lobby: ready(lobby([zeca, me], me)) }));
+  const cols = [...root.querySelectorAll('.rlc-col')];
+  expect(cols.map((c) => c.getAttribute('data-local') === 'true')).toEqual([false, false, true, false, false]);
+  expect(cols[2]!.textContent).toContain('Fulano');
+  expect(cols[1]!.textContent).toContain('Zeca');
 });
 
 test('nome com markup aparece como texto', () => {
@@ -222,7 +230,7 @@ test('splash do perfil vira camada de fundo da coluna', async () => {
   await settle();
   await settle();
   const cols = root.querySelectorAll<HTMLElement>('.rlc-col');
-  expect(cols[0]!.querySelector<HTMLElement>('.rlc-col-splash')!.style.backgroundImage).toContain('/lol-game-data/assets/ASSETS/annie_1.jpg');
+  expect(cols[2]!.querySelector<HTMLElement>('.rlc-col-splash')!.style.backgroundImage).toContain('/lol-game-data/assets/ASSETS/annie_1.jpg');
   expect(cols[1]!.querySelector('.rlc-col-splash')).toBeNull();
 });
 
@@ -232,7 +240,7 @@ test('sem summonerName (Riot ID), a coluna mostra o nome buscado pelo puuid', as
   lcu.name = async (puuid) => (puuid === anon.puuid ? 'Fulano' : null);
   mount(lcu);
   await settle();
-  expect(root.querySelector('.rlc-col')!.textContent).toContain('Fulano');
+  expect(root.querySelector('.rlc-col[data-local="true"]')!.textContent).toContain('Fulano');
 });
 
 
@@ -247,9 +255,9 @@ test('membro que não está pronto fica apagado com reticências no centro', () 
   {
     mount(withSignals({ lobby: ready(lobby([me, busy], me)) }));
     const cols = [...root.querySelectorAll('.rlc-col:not([data-empty])')];
-    expect(cols.map((c) => c.getAttribute('data-unready'))).toEqual([null, 'true']);
-    expect(cols[1]!.querySelector('.rlc-col-wait')!.getAttribute('aria-label')).toBe('Ainda não está pronto');
-    expect(cols[0]!.querySelector('.rlc-col-wait')).toBeNull();
+    expect(cols.map((c) => c.getAttribute('data-unready'))).toEqual(['true', null]);
+    expect(cols[0]!.querySelector('.rlc-col-wait')!.getAttribute('aria-label')).toBe('Ainda não está pronto');
+    expect(cols[1]!.querySelector('.rlc-col-wait')).toBeNull();
     act(() => render(null, root));
   }
 
