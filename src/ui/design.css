@@ -835,3 +835,8 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 }
 #rlc-root .rlc-app .rlc-rail-start .rlc-rail-item::after { display: none !important; }
 #rlc-root .rlc-app .rlc-readycheck[data-style="iris"] .rlc-button[data-variant="primary"] { border-radius: var(--rlc-radius-pill) !important; }
+
+/* 47. Favorito no banco do ARAM: estrela no canto, e o ícone segue claro durante a espera. */
+#rlc-root .rlc-cs-bench .rlc-cs-champ[data-fav="true"] { position: relative; outline: 1px solid var(--rlc-color-accent); outline-offset: 2px; }
+#rlc-root .rlc-cs-bench .rlc-cs-champ[data-fav="true"]::before { content: '★'; position: absolute; top: -7px; right: -7px; z-index: 2; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--rlc-color-accent); color: var(--rlc-color-bg, #010a13); font-size: 11px; line-height: 1; pointer-events: none; }
+#rlc-root .rlc-cs-bench .rlc-cs-champ[data-fav="true"][data-cooldown="true"] img { opacity: 0.8; }
