@@ -836,6 +836,21 @@ test('durante a partida dá para ir ao Início ver o fundo e voltar à partida p
   expect(root.querySelector('.ingame-stub')).not.toBeNull();
 });
 
+test('durante a partida as Configurações abrem pelo trilho e saem quando ela acaba', async () => {
+  enabled.value = true;
+  const stub = () => <div class="settings-stub" />;
+  mount({ views: { settings: stub }, screens: { ingame: () => <div class="ingame-stub" />, postgame: () => <div class="pg-stub" /> } });
+  phase.value = ready('InProgress');
+  await flush();
+  root.querySelector<HTMLButtonElement>('.rlc-rail-item[aria-label="Configurações"]')!.click();
+  await flush();
+  expect(root.querySelector('.settings-stub')).not.toBeNull();
+  phase.value = ready('EndOfGame');
+  await flush();
+  await flush();
+  expect(root.querySelector('.settings-stub')).toBeNull();
+});
+
 test('no fim de jogo, Ver perfil de um jogador abre o perfil dele; Início volta ao placar', async () => {
   enabled.value = true;
   phase.value = ready('EndOfGame');

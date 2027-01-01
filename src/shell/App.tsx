@@ -89,6 +89,8 @@ interface Screens {
 
 /** Telas livres do trilho, abertas fora do fluxo de partida. */
 export type View = 'profile' | 'collection' | 'loot' | 'events' | 'clash' | 'store' | 'live' | 'sona' | 'settings';
+/** Vistas que também abrem com a partida em andamento. */
+const INGAME_VIEWS: readonly View[] = ['live', 'sona', 'settings'];
 type Views = Partial<Record<View, (props: { lcu: Lcu }) => JSX.Element>>;
 const VIEW_LABEL: Record<View, TextKey> = { profile: 'navProfile', collection: 'navCollection', loot: 'colLoot', events: 'navEvents', clash: 'navClash', store: 'navStore', live: 'navHistory', sona: 'navSona', settings: 'navSettings' };
 
@@ -144,16 +146,20 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
   // Telas livres fora do fluxo de partida (e no fim de jogo: o Início volta ao placar); na seleção e em jogo, a fase manda.
   const free = screen === 'home' || screen === 'lobby' || screen === 'postgame';
   useEffect(() => {
-    if (!free) setView((v) => ((v === 'live' || v === 'sona') && screen === 'ingame' ? v : null));
+    if (!free) setView((v) => (v && screen === 'ingame' && INGAME_VIEWS.includes(v) ? v : null));
   }, [free, screen]);
   usePrefetchLive(lcu);
   // Acabou a partida: a tela ao vivo sai da frente do placar.
+  const lastScreen = useRef(screen);
   useEffect(() => {
-    if (screen !== 'ingame') setView((v) => (v === 'live' ? null : v));
+    // As Configurações abertas na partida também saem quando ela acaba.
+    const ended = lastScreen.current === 'ingame' && screen !== 'ingame';
+    lastScreen.current = screen;
+    if (screen !== 'ingame') setView((v) => (v === 'live' || (ended && v === 'settings') ? null : v));
     else if (prefs.value.autoLive) setView('live');
   }, [screen]);
-  // A partida ao vivo e o Sona também abrem durante o jogo.
-  const shownView = free || ((view === 'live' || view === 'sona') && screen === 'ingame') ? view : null;
+  // A partida ao vivo, o Sona e as Configurações também abrem durante o jogo.
+  const shownView = free || (view !== null && screen === 'ingame' && INGAME_VIEWS.includes(view)) ? view : null;
   // Perfil pedido de fora (placar, histórico): abre como o "Ver perfil" do amigo.
   const asked = profileRequest.value;
   useEffect(() => {
@@ -366,6 +372,7 @@ export function App({ root, lcu, themes, base, focused, dom, screens = { home: H
             ...(RAIL[screen] ? [{ id: screen, label: t(RAIL[screen]!), active: page === screen && !shownView, onSelect: () => (setView(null), setAtHome(false)) }] : []),
             ...(screen === 'ingame' ? [{ id: 'live', label: t('navLive'), active: shownView === 'live', onSelect: () => setView('live') }] : []),
             ...(screen === 'ingame' && hasSona() ? [{ id: 'sona', label: t('navSona'), active: shownView === 'sona', onSelect: () => setView('sona') }] : []),
+            ...(screen === 'ingame' ? [{ id: 'settings', label: t(VIEW_LABEL.settings), active: shownView === 'settings', onSelect: () => (setSettingsArea(null), setView('settings')) }] : []),
             ...(free
               ? (Object.keys(VIEW_LABEL) as View[]).filter((v) => (v !== 'sona' || hasSona()) && !prefs.value.hiddenTabs.includes(v)).map((v) => ({
                   id: v,
