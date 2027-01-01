@@ -106,22 +106,25 @@ export interface Recent {
   kda: number | null;
   lane: Role | null;
   games: number;
+  wins: number;
 }
 interface Game {
-  participants?: Array<{ stats?: { kills?: number; deaths?: number; assists?: number }; timeline?: { lane?: string; role?: string } }>;
+  participants?: Array<{ stats?: { win?: boolean; kills?: number; deaths?: number; assists?: number }; timeline?: { lane?: string; role?: string } }>;
 }
 
-/** KDA somado das partidas e rota que mais aparece (bot com papel de suporte conta como suporte). */
+/** Vitórias, KDA somado das partidas e rota que mais aparece (bot com papel de suporte conta como suporte). */
 export function summarize(games: Game[]): Recent {
   let k = 0;
   let d = 0;
   let a = 0;
   const lanes = new Map<Role, number>();
   let n = 0;
+  let wins = 0;
   for (const g of games) {
     const p = g.participants?.[0];
     if (!p?.stats) continue;
     n++;
+    if (p.stats.win) wins++;
     k += p.stats.kills ?? 0;
     d += p.stats.deaths ?? 0;
     a += p.stats.assists ?? 0;
@@ -129,7 +132,7 @@ export function summarize(games: Game[]): Recent {
     if (role !== 'UNSELECTED') lanes.set(role, (lanes.get(role) ?? 0) + 1);
   }
   const lane = [...lanes].sort((x, y) => y[1] - x[1])[0]?.[0] ?? null;
-  return { kda: n ? (k + a) / Math.max(1, d) : null, lane, games: n };
+  return { kda: n ? (k + a) / Math.max(1, d) : null, lane, games: n, wins };
 }
 
 // ponytail: cache da sessão por puuid, sem expirar; o histórico de quem está na sala não muda durante a seleção.

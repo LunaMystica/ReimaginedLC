@@ -716,7 +716,7 @@ test('gaveta de campeões: ✕ e Esc fecham, o botão reabre e a minha vez reabr
   expect(root.querySelector('.rlc-cs-grid')).not.toBeNull();
 });
 
-test('aliados com o nome real da sala de chat, tag menor, elo de Solo/Duo fora da ranqueada e vitórias, KDA e rota', async () => {
+test('aliados com o nome real da sala de chat, tag menor, elo de Solo/Duo fora da ranqueada e vitórias recentes, KDA e rota', async () => {
   const hidden = cell({ cellId: 1, gameName: 'Poro Ágil', puuid: '', obfuscatedPuuid: 'ob1', nameVisibilityType: 'HIDDEN' });
   fetchMock.mockImplementation(async (url: string) => {
     const json = (b: unknown) => new Response(JSON.stringify(b), { status: 200 });
@@ -725,7 +725,7 @@ test('aliados com o nome real da sala de chat, tag menor, elo de Solo/Duo fora d
     if (url === '/lol-chat/v1/player-mutes') return json({});
     if (url === '/lol-ranked/v1/ranked-stats/real-1') return json({ queueMap: { RANKED_SOLO_5x5: { tier: 'GOLD', division: 'II', leaguePoints: 40, wins: 30, losses: 20 } } });
     if (url.startsWith('/lol-match-history/v1/products/lol/real-1/'))
-      return json({ games: { games: [{ participants: [{ stats: { kills: 4, deaths: 2, assists: 6 }, timeline: { lane: 'JUNGLE', role: 'NONE' } }] }] } });
+      return json({ games: { games: [{ participants: [{ stats: { win: true, kills: 4, deaths: 2, assists: 6 }, timeline: { lane: 'JUNGLE', role: 'NONE' } }] }] } });
     return new Response(null, { status: 204 });
   });
   setup(session({ myTeam: [me, hidden], theirTeam: [enemy] }));
@@ -738,8 +738,8 @@ test('aliados com o nome real da sala de chat, tag menor, elo de Solo/Duo fora d
   expect(row.textContent).not.toContain('Poro Ágil');
   expect(row.querySelector('.rlc-rank')!.textContent).toContain('40');
   const stats = row.querySelector('.rlc-cs-stats')!;
-  expect(stats.textContent).toContain('60%');
-  expect(stats.textContent).toContain('30V 20D');
+  expect(stats.textContent).toContain('100%');
+  expect(stats.textContent).toContain('1V 0D');
   expect(stats.textContent).toContain('5 KDA');
   expect(stats.querySelector('svg')!.getAttribute('data-role')).toBe('JUNGLE');
   // nada técnico na tela

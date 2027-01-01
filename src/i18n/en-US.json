@@ -890,7 +890,7 @@
   "pgPoints": "points",
   "csDrawerClose": "Close champion select",
   "csDrawerOpen": "Show champions",
-  "csSeasonWins": "Season wins",
+  "csRecentWins": "Wins in the last {n} games",
   "csWinsShort": "W",
   "csLossesShort": "L",
   "csRecentKda": "Average KDA over the last 20 games",

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { locale, t, type TextKey } from '../../i18n';
 import type { Lcu } from '../../lcu';
 import type { Champion, Spell } from '../../data/gamedata';
-import { Rank, statsOf } from '../../ui/Rank';
+import { Rank } from '../../ui/Rank';
 import { RoleIcon } from '../../ui/RoleIcon';
 import { positionKey } from '../lobby/format';
 import { BRAVERY, displayedChampion, type ArenaBan, type Cell, type Subteam } from './logic';
@@ -290,7 +290,7 @@ function Slot({ cell, acting, left, intent, local, champions, spells, name, spla
           {brave ? <Badge kind="brave" /> : locked && crowd?.has(cell.championId) ? <Badge kind="crowd" /> : null}
         </span>
         <Rank puuid={puuid} queue={rankQueue} />
-        {puuid ? <PlayerLine puuid={puuid} queue={rankQueue} /> : null}
+        {puuid ? <PlayerLine puuid={puuid} /> : null}
         {status ? (
           <span class="rlc-cs-status" data-champ={locked && who ? 'true' : undefined}>
             {status}
@@ -356,34 +356,25 @@ export function useCellName(cell: Cell, name: Lcu['name']): string {
 const pct = (x: number) => new Intl.NumberFormat(locale(), { style: 'percent', maximumFractionDigits: 0 }).format(x);
 const dec = (x: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(x);
 
-/** Vitórias na temporada da fila, KDA médio e rota mais jogada das últimas 20 partidas, numa linha só. */
-function PlayerLine({ puuid, queue }: { puuid: string; queue: string | null }) {
-  const [season, setSeason] = useState<{ wins: number; losses: number } | null>(null);
+/** Vitórias, KDA médio e rota mais jogada das últimas 20 partidas (todos os modos), numa linha só. */
+function PlayerLine({ puuid }: { puuid: string }) {
   const [recent, setRecent] = useState<Recent | null>(null);
   useEffect(() => {
-    setSeason(null);
     setRecent(null);
     let live = true;
-    if (queue)
-      void statsOf(puuid).then((m) => {
-        const e = m?.[queue];
-        if (live && e && (e.wins ?? 0) + (e.losses ?? 0) > 0) setSeason({ wins: e.wins ?? 0, losses: e.losses ?? 0 });
-      });
     void recentOf(puuid).then((r) => live && setRecent(r));
     return () => void (live = false);
-  }, [puuid, queue]);
-  if (!season && !recent?.games) return null;
-  const total = season ? season.wins + season.losses : 0;
+  }, [puuid]);
+  if (!recent?.games) return null;
+  const losses = recent.games - recent.wins;
   return (
     <span class="rlc-cs-stats">
-      {season ? (
-        <span title={`${t('csSeasonWins')}: ${season.wins}${t('csWinsShort')} ${season.losses}${t('csLossesShort')}`}>
-          {pct(season.wins / total)}
-          <small>{` ${season.wins}${t('csWinsShort')} ${season.losses}${t('csLossesShort')}`}</small>
-        </span>
-      ) : null}
-      {recent?.kda != null ? <span title={t('csRecentKda')}>{`${dec(recent.kda)} KDA`}</span> : null}
-      {recent?.lane ? (
+      <span title={t('csRecentWins').replace('{n}', String(recent.games))}>
+        {pct(recent.wins / recent.games)}
+        <small>{` ${recent.wins}${t('csWinsShort')} ${losses}${t('csLossesShort')}`}</small>
+      </span>
+      {recent.kda != null ? <span title={t('csRecentKda')}>{`${dec(recent.kda)} KDA`}</span> : null}
+      {recent.lane ? (
         <span title={t('csRecentLane')}>
           <RoleIcon role={recent.lane} />
         </span>

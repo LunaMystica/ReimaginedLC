@@ -890,7 +890,7 @@
   "pgPoints": "pontos",
   "csDrawerClose": "Fechar seleção de campeões",
   "csDrawerOpen": "Mostrar campeões",
-  "csSeasonWins": "Vitórias na temporada",
+  "csRecentWins": "Vitórias nas últimas {n} partidas",
   "csWinsShort": "V",
   "csLossesShort": "D",
   "csRecentKda": "KDA médio nas últimas 20 partidas",
