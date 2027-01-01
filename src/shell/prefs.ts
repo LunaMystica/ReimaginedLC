@@ -29,6 +29,8 @@ export interface Prefs {
   /** Estilo do aviso de partida encontrada (a íris é o padrão). */
   readyCheckStyle: ReadyStyle;
   lobbyAnim: boolean;
+  /** Jogo Rápido: campeões e skins na mesma tela, em vez de abas. */
+  qpOnePage: boolean;
   /** Runas recomendadas (OP.GG) na seleção; usar a matchup; aplicar sozinho ao confirmar o campeão. */
   runesAuto: boolean;
   runesMatchup: boolean;
@@ -103,6 +105,7 @@ export const DEFAULT_PREFS: Prefs = {
   readyCheckAnim: true,
   readyCheckStyle: 'iris',
   lobbyAnim: true,
+  qpOnePage: false,
   runesAuto: true,
   runesMatchup: true,
   runesApplyOnLock: false,
@@ -159,6 +162,7 @@ export function sanitizePrefs(v: unknown): Prefs {
     readyCheckAnim: bool(o.readyCheckAnim, DEFAULT_PREFS.readyCheckAnim),
     readyCheckStyle: oneOf(o.readyCheckStyle, ['iris', 'curtain', 'wave', 'band', 'card', 'cinema'], DEFAULT_PREFS.readyCheckStyle),
     lobbyAnim: bool(o.lobbyAnim, DEFAULT_PREFS.lobbyAnim),
+    qpOnePage: bool(o.qpOnePage, DEFAULT_PREFS.qpOnePage),
     chatCollapsed: bool(o.chatCollapsed, DEFAULT_PREFS.chatCollapsed),
     skinSize: typeof o.skinSize === 'number' && Number.isFinite(o.skinSize) ? Math.min(260, Math.max(110, Math.round(o.skinSize))) : DEFAULT_PREFS.skinSize,
     runesAuto: bool(o.runesAuto, DEFAULT_PREFS.runesAuto),

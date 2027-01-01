@@ -305,6 +305,9 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
     .filter((c): c is Champion => !!c && (!q || c.name.toLowerCase().includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name));
   const busy = put.pending || pickChampion.pending || recommended.pending;
+  const onePage = prefs.value.qpOnePage;
+  const showChampions = onePage || view === 'champion';
+  const showSkins = (onePage || view === 'skin') && !!slot.championId;
   const spellOf = (id: number) => spells.find((s) => s.id === id);
   const setSpell = (which: 1 | 2, id: number) => {
     setSpellOpen(null);
@@ -317,8 +320,59 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
     const next: [Slot, Slot] = tab === 0 ? [s, slots[1]] : [slots[0], s];
     put.run(next);
   };
+  const searchBox = <input type="search" class="rlc-input" placeholder={t('searchChampion')} aria-label={t('searchChampion')} value={query} onInput={(e) => setQuery(e.currentTarget.value)} />;
+  const randomControls = (
+    <RandomSkinControls
+      onRoll={() => {
+        const id = randomSkinId(skins.map((s) => s.id), prefs.value.favSkins, slot.skinId);
+        if (id !== null) put.run(withSlot({ skinId: id }));
+      }}
+      disabled={busy || skins.length < 2}
+    />
+  );
+  const championGrid = (
+    <div class="rlc-qp-grid">
+      {list.map((c) => (
+        <button type="button" key={c.id} class="rlc-qp-champ" aria-label={c.name} aria-pressed={slot.championId === c.id} disabled={busy} onClick={() => pickChampion.run(c.id)}>
+          <img src={c.icon} alt="" loading="lazy" />
+          <span>{c.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+  const skinList = slot.championId ? (
+    <div class="rlc-qp-skins" role="radiogroup" aria-label={t('tabSkins')}>
+      {favouritesFirst(skins, prefs.value.favSkins).map((s) => {
+        const chosen = slot.skinId || slot.championId * 1000;
+        const fav = prefs.value.favSkins.includes(s.id);
+        const mine = s.chromas?.find((c) => c.id === chosen);
+        const shownChroma = s.chromas?.find((c) => c.id === peek) ?? mine;
+        return (
+          <div class="rlc-qp-skin" key={s.id} data-on={chosen === s.id || s.chromas?.some((c) => c.id === chosen) ? 'true' : undefined}>
+            <button type="button" class="rlc-qp-skin-pick" role="radio" aria-checked={chosen === s.id} disabled={busy} onClick={() => put.run(withSlot({ skinId: s.id }))}>
+              {shownChroma?.chromaPath ? <img src={shownChroma.chromaPath} alt="" data-chroma="true" /> : s.tilePath ? <img src={s.tilePath} alt="" loading="lazy" /> : null}
+              <span>{s.name}</span>
+            </button>
+            <button type="button" class="rlc-skin-star" aria-pressed={fav} aria-label={`${t('skinFav')}: ${s.name}`} title={t('skinFav')} onClick={() => toggleFavSkin(s.id)}>
+              {fav ? '★' : '☆'}
+            </button>
+            <button type="button" class="rlc-qp-skin-view" aria-label={`${t('pvPreview')}: ${s.name}`} title={t('pvPreview')} onClick={() => setPreviewing(mine?.id ?? s.id)}>
+              {t('pvPreview')}
+            </button>
+            {s.chromas?.length ? (
+              <div class="rlc-qp-chromas">
+                {s.chromas.map((c) => (
+                  <button type="button" key={c.id} class="rlc-cs-chroma" role="radio" aria-checked={chosen === c.id} aria-label={c.name} title={c.name} disabled={busy} style={c.colors?.[0] ? { background: c.colors[0] } : undefined} onMouseEnter={() => setPeek(c.id)} onMouseLeave={() => setPeek(null)} onFocus={() => setPeek(c.id)} onBlur={() => setPeek(null)} onClick={() => put.run(withSlot({ skinId: c.id }))} />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  ) : null;
   return (
-    <section class="rlc-sheet-drawer rlc-qp" role="dialog" aria-label={t('qpTitle')}>
+    <section class="rlc-sheet-drawer rlc-qp" data-onepage={onePage ? 'true' : undefined} role="dialog" aria-label={t('qpTitle')}>
       {art ? <img class="rlc-qp-art" src={art} alt="" /> : null}
       <header class="rlc-sheet-head">
         <nav class="rlc-sheet-tabs" role="tablist">
@@ -399,6 +453,7 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
         <p class="rlc-sheet-desc">{t('qpRunesNote')}</p>
       </aside>
       <div class="rlc-sheet-main">
+        {onePage ? null : (
         <div class="rlc-sheet-tools">
           <div class="rlc-qp-view" role="tablist">
             {(['champion', 'skin'] as const).map((v) => (
@@ -407,59 +462,24 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
               </button>
             ))}
           </div>
-          {view === 'skin' ? (
-            <RandomSkinControls
-              onRoll={() => {
-                const id = randomSkinId(skins.map((s) => s.id), prefs.value.favSkins, slot.skinId);
-                if (id !== null) put.run(withSlot({ skinId: id }));
-              }}
-              disabled={busy || skins.length < 2}
-            />
-          ) : null}
-          {view === 'champion' ? <input type="search" class="rlc-input" placeholder={t('searchChampion')} aria-label={t('searchChampion')} value={query} onInput={(e) => setQuery(e.currentTarget.value)} /> : null}
+          {view === 'skin' ? randomControls : null}
+          {view === 'champion' ? searchBox : null}
         </div>
+        )}
+        {onePage ? <div class="rlc-sheet-tools">{searchBox}</div> : null}
         <div class="rlc-sheet-body">
-          {view === 'skin' && slot.championId ? (
-            <div class="rlc-qp-skins" role="radiogroup" aria-label={t('tabSkins')}>
-              {favouritesFirst(skins, prefs.value.favSkins).map((s) => {
-                const chosen = slot.skinId || slot.championId * 1000;
-                const fav = prefs.value.favSkins.includes(s.id);
-                const mine = s.chromas?.find((c) => c.id === chosen);
-                const shownChroma = s.chromas?.find((c) => c.id === peek) ?? mine;
-                return (
-                  <div class="rlc-qp-skin" key={s.id} data-on={chosen === s.id || s.chromas?.some((c) => c.id === chosen) ? 'true' : undefined}>
-                    <button type="button" class="rlc-qp-skin-pick" role="radio" aria-checked={chosen === s.id} disabled={busy} onClick={() => put.run(withSlot({ skinId: s.id }))}>
-                      {shownChroma?.chromaPath ? <img src={shownChroma.chromaPath} alt="" data-chroma="true" /> : s.tilePath ? <img src={s.tilePath} alt="" loading="lazy" /> : null}
-                      <span>{s.name}</span>
-                    </button>
-                    <button type="button" class="rlc-skin-star" aria-pressed={fav} aria-label={`${t('skinFav')}: ${s.name}`} title={t('skinFav')} onClick={() => toggleFavSkin(s.id)}>
-                      {fav ? '★' : '☆'}
-                    </button>
-                    <button type="button" class="rlc-qp-skin-view" aria-label={`${t('pvPreview')}: ${s.name}`} title={t('pvPreview')} onClick={() => setPreviewing(mine?.id ?? s.id)}>
-                      {t('pvPreview')}
-                    </button>
-                    {s.chromas?.length ? (
-                      <div class="rlc-qp-chromas">
-                        {s.chromas.map((c) => (
-                          <button type="button" key={c.id} class="rlc-cs-chroma" role="radio" aria-checked={chosen === c.id} aria-label={c.name} title={c.name} disabled={busy} style={c.colors?.[0] ? { background: c.colors[0] } : undefined} onMouseEnter={() => setPeek(c.id)} onMouseLeave={() => setPeek(null)} onFocus={() => setPeek(c.id)} onBlur={() => setPeek(null)} onClick={() => put.run(withSlot({ skinId: c.id }))} />
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div class="rlc-qp-grid">
-              {list.map((c) => (
-                <button type="button" key={c.id} class="rlc-qp-champ" aria-label={c.name} aria-pressed={slot.championId === c.id} disabled={busy} onClick={() => pickChampion.run(c.id)}>
-                  <img src={c.icon} alt="" loading="lazy" />
-                  <span>{c.name}</span>
-                </button>
-              ))}
-            </div>
-          )}
+          {showChampions ? championGrid : null}
+          {showSkins && !onePage ? skinList : null}
         </div>
+        {showSkins && onePage ? (
+          <div class="rlc-qp-strip-skins">
+            <div class="rlc-qp-strip-head">
+              <h4>{t('qpViewSkin')}</h4>
+              {randomControls}
+            </div>
+            {skinList}
+          </div>
+        ) : null}
       </div>
       <footer class="rlc-qp-foot">
         <button type="button" class="rlc-button" data-variant="primary" onClick={onClose}>

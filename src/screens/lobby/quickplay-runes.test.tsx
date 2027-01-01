@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { setLocale } from '../../i18n';
 import { fakeLcu } from '../../test/fixtures';
 import { editedPage, QuickPlayEditor, type Slot } from './QuickPlay';
+import { setPrefs } from '../../shell/prefs';
 
 const page = (id: number, lastModified: number, o: object = {}) => ({ id, name: `P${id}`, isValid: true, lastModified, selectedPerkIds: [8005, 9111], primaryStyleId: 8000, subStyleId: 8100, ...o });
 
@@ -105,6 +106,27 @@ test('croma possuída é escolhida na vaga; salvar e aplicar uma montagem grava 
   await act(async () => root.querySelector<HTMLButtonElement>('.rlc-qp-preset button')!.click());
   await vi.waitFor(() => expect(puts).toHaveLength(2));
   expect(puts[1]!.map((s) => s.championId)).toEqual([103, 40]);
+  render(null, root);
+  root.remove();
+});
+
+test('em uma tela (opção): campeões e skins aparecem juntos, sem abas; desligada, continuam as abas', async () => {
+  setLocale('pt_BR');
+  vi.stubGlobal('fetch', async (url: string) =>
+    new Response(url.endsWith('/champions/103/skins') ? JSON.stringify([{ id: 103000, name: 'Ahri', ownership: { owned: true } }]) : 'null'),
+  );
+  const slots: Slot[] = [{ championId: 103, skinId: 103000, positionPreference: 'MIDDLE', perks: '', spell1: 4, spell2: 14 }];
+  const root = document.body.appendChild(document.createElement('div'));
+  const draw = () => act(async () => render(<QuickPlayEditor lcu={fakeLcu()} slots={slots} queueId={480} summonerId={1} initial={0} onClose={() => {}} />, root));
+  await draw();
+  expect(root.querySelector('.rlc-qp-view')).not.toBeNull();
+  expect(root.querySelector('.rlc-qp-skins')).toBeNull();
+  setPrefs({ qpOnePage: true });
+  await draw();
+  await vi.waitFor(() => expect(root.querySelector('.rlc-qp-skins .rlc-qp-skin')).not.toBeNull());
+  expect(root.querySelector('.rlc-qp-grid')).not.toBeNull();
+  expect(root.querySelector('.rlc-qp-view')).toBeNull();
+  setPrefs({ qpOnePage: false });
   render(null, root);
   root.remove();
 });
