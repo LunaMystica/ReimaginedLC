@@ -768,3 +768,70 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 }
 #rlc-root .rlc-app .rlc-button[data-variant="primary"]:disabled,
 #rlc-root .rlc-app .rlc-lobby .rlc-bar-end .rlc-button[data-variant="primary"]:disabled { border-color: var(--rlc-color-border); box-shadow: none; color: var(--rlc-color-textMuted); }
+
+/* 46. Botões no jeito do League, com cantos arredondados: fundo escuro liso, moldura fina em degradê e sem brilho.
+   O principal usa a cor de destaque; Jogar/Sala termina em ponta, como no client. */
+#rlc-root .rlc-app .rlc-button:not(.rlc-voice):not([data-variant="primary"]),
+#rlc-root .rlc-app .rlc-lobby .rlc-bar-end .rlc-button:not([data-variant="primary"]),
+#rlc-root .rlc-app .rlc-sto-gift, #rlc-root .rlc-app .rlc-sto-back, #rlc-root .rlc-app .rlc-sto-more, #rlc-root .rlc-app .rlc-st-back,
+#rlc-root .rlc-app .rlc-qp-skins .rlc-qp-skin > .rlc-qp-skin-view {
+  border: 2px solid transparent !important;
+  border-radius: 8px !important;
+  background: linear-gradient(var(--ui-muted), var(--ui-muted)) padding-box, linear-gradient(180deg, var(--rlc-color-frameTop, #c8aa6e), var(--rlc-color-frameBottom, #785a28)) border-box !important;
+  box-shadow: none !important;
+  color: var(--rlc-color-buttonText, #e4d6ac);
+  font-family: var(--rlc-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+#rlc-root .rlc-app .rlc-button[data-variant="primary"],
+#rlc-root .rlc-app .rlc-lobby .rlc-bar-end .rlc-button[data-variant="primary"],
+#rlc-root .rlc-app .rlc-sto-hero-go, #rlc-root .rlc-app .rlc-sto-cta {
+  border: 2px solid transparent !important;
+  border-radius: 10px !important;
+  background: linear-gradient(var(--ui-muted), var(--ui-muted)) padding-box, linear-gradient(180deg, var(--rlc-color-accent), rgba(var(--my-accent-rgb, 244, 144, 196), 0.45)) border-box !important;
+  box-shadow: none !important;
+  animation: none !important;
+  color: var(--rlc-color-text) !important;
+  font-family: var(--rlc-font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+#rlc-root .rlc-app .rlc-button:hover:not(:disabled) { filter: brightness(1.25); }
+#rlc-root .rlc-app .rlc-button[data-variant="primary"]:disabled,
+#rlc-root .rlc-app .rlc-lobby .rlc-bar-end .rlc-button[data-variant="primary"]:disabled {
+  background: linear-gradient(var(--ui-muted), var(--ui-muted)) padding-box, linear-gradient(var(--rlc-color-border), var(--rlc-color-border)) border-box !important;
+  color: var(--rlc-color-textMuted) !important;
+}
+#rlc-root .rlc-app .rlc-rail-start .rlc-rail-item {
+  position: relative;
+  isolation: isolate;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, var(--rlc-color-accent), rgba(var(--my-accent-rgb, 244, 144, 196), 0.55)) !important;
+  box-shadow: none !important;
+  color: var(--rlc-color-text) !important;
+  text-shadow: none;
+  clip-path: polygon(0 9px, 3px 3px, 9px 0, calc(100% - 22px) 0, calc(100% - 17px) 2px, calc(100% - 2px) calc(50% - 4px), 100% 50%, calc(100% - 2px) calc(50% + 4px), calc(100% - 17px) calc(100% - 2px), calc(100% - 22px) 100%, 9px 100%, 3px calc(100% - 3px), 0 calc(100% - 9px));
+}
+#rlc-root .rlc-app .rlc-rail-start .rlc-rail-item::before {
+  content: '' !important;
+  display: block;
+  position: absolute;
+  inset: 2px !important;
+  width: auto;
+  height: auto;
+  z-index: -1;
+  border: 0;
+  border-radius: 0;
+  opacity: 1;
+  animation: none;
+  background: var(--ui-muted) !important;
+  clip-path: polygon(0 8px, 2px 2px, 8px 0, calc(100% - 21px) 0, calc(100% - 17px) 2px, calc(100% - 2px) calc(50% - 4px), 100% 50%, calc(100% - 2px) calc(50% + 4px), calc(100% - 17px) calc(100% - 2px), calc(100% - 21px) 100%, 8px 100%, 2px calc(100% - 2px), 0 calc(100% - 8px));
+}
+#rlc-root .rlc-app .rlc-rail-start .rlc-rail-item::after { display: none !important; }
+#rlc-root .rlc-app .rlc-readycheck[data-style="iris"] .rlc-button[data-variant="primary"] { border-radius: var(--rlc-radius-pill) !important; }
