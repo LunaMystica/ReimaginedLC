@@ -18,12 +18,39 @@ import { Invites } from './Invites';
 import { MemberMenu } from './MemberMenu';
 import { Penalties, penaltiesOf } from './Penalties';
 import { arenaTeams, Column, Invited, Stage, type Participant } from './Stage';
+import { getJson } from '../profile/data';
 import { arenaTeamSize } from '../champselect/logic';
 import { QuickPlayEditor, slotsFilled, quickPlayProblem, SlotRunes, SlotStrip } from './QuickPlay';
 import type { Champion } from '../../data/gamedata';
 import { roseFindMatchHover } from '../../plugins/rose';
 
 const MEMBERS = '/lol-lobby/v2/lobby/members';
+
+/**
+ * Quem apertou Pronto no grupo, por puuid. O `ready` dos membros em `/lol-lobby/v2/lobby` vem sempre ligado; o Pronto
+ * do Jogo Rápido fica no grupo (parties), consultado a cada segundo enquanto há com quem esperar.
+ */
+function usePartyReady(active: boolean): Set<string> {
+  const [ids, setIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    setIds(new Set());
+    if (!active) return;
+    let live = true;
+    const read = async () => {
+      const player = await getJson<{ currentParty?: { players?: Array<{ puuid: string; ready?: boolean }> } }>('/lol-lobby/v1/parties/player');
+      const next = (player?.currentParty?.players ?? []).filter((p) => p.ready === true).map((p) => p.puuid);
+      // Sem mudança, o mesmo conjunto: não redesenha a sala a cada segundo.
+      if (live) setIds((old) => (old.size === next.length && next.every((id) => old.has(id)) ? old : new Set(next)));
+    };
+    void read();
+    const timer = setInterval(() => void read(), 1000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [active]);
+  return ids;
+}
 
 /**
  * Gaveta do lobby aberta (Jogo Rápido, convidar, bot). A gaveta fica dentro da tela e o chat da sala
@@ -51,7 +78,10 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
   const bots = useBots(lcu.lobby.value.data?.gameConfig.isCustom === true, lcu.game);
   const switchTeam = useAction((team: number) => request('POST', `/lol-lobby/v2/lobby/team/TEAM${team === 100 ? 1 : 2}`));
   const moveTo = useAction((subteamIndex: number, intraSubteamPosition: number) => request('PUT', '/lol-lobby/v2/lobby/subteamData', { subteamIndex, intraSubteamPosition }));
-  const data = lcu.lobby.value.data;
+  const raw = lcu.lobby.value.data;
+  const partyReady = usePartyReady(quickPlay && (raw?.members.filter((m) => !m.isBot).length ?? 0) > 1);
+  const withReady = <T extends { puuid: string; ready: boolean }>(m: T): T => ({ ...m, ready: partyReady.has(m.puuid) });
+  const data = raw && quickPlay ? { ...raw, members: raw.members.map(withReady), localMember: withReady(raw.localMember) } : raw;
   // Lobby some antes da fase mudar (expulso, saiu): mostra vazio até a rota trocar.
   if (!data) return <section class="rlc-lobby" />;
 

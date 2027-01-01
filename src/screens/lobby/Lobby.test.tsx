@@ -405,8 +405,11 @@ test('Jogo Rápido: visto em quem está pronto, skin da escolha principal no fun
   const mine = leader({ summonerName: 'Fulano', ready: true, playerSlots: [slot] });
   const other = member({ summonerName: 'Zeca', ready: false });
   const base = lobby([mine, other], mine);
-  fetchMock.mockImplementation(async (url: string) =>
-    url === '/lol-game-data/assets/v1/perks.json' ? new Response(JSON.stringify([{ id: 8112, name: 'Eletrocutar', iconPath: '/r/8112.png' }]), { status: 200 }) : new Response(null, { status: 204 }));
+  const party = { currentParty: { players: [{ puuid: mine.puuid, ready: true }, { puuid: other.puuid, ready: false }] } };
+  fetchMock.mockImplementation(async (url: string) => {
+    const body = url === '/lol-game-data/assets/v1/perks.json' ? [{ id: 8112, name: 'Eletrocutar', iconPath: '/r/8112.png' }] : url === '/lol-lobby/v1/parties/player' ? party : null;
+    return body ? new Response(JSON.stringify(body), { status: 200 }) : new Response(null, { status: 204 });
+  });
   const lcu = withSignals({ lobby: ready({ ...base, gameConfig: { ...base.gameConfig, showQuickPlaySlotSelection: true } }) });
   const asked: Array<number | undefined> = [];
   lcu.game = { ...lcu.game, splash: async (id) => (asked.push(id), null), champions: async () => new Map() };
@@ -445,8 +448,12 @@ test('Jogo Rápido: o botão conta os prontos e, depois do Pronto, o Sair vira C
   const show = (iLead: boolean, meReady: boolean, otherReady: boolean) => {
     fetchMock.mockClear();
     const make = iLead ? [leader, member] : [member, leader];
-    const mine = make[0]!({ summonerName: 'Fulano', puuid: 'eu', ready: meReady, playerSlots: full });
-    const other = make[1]!({ summonerName: 'Zeca', puuid: 'outro', ready: otherReady, playerSlots: full });
+    // A sala diz "pronto" para todos o tempo todo; quem apertou Pronto vem do grupo.
+    const mine = make[0]!({ summonerName: 'Fulano', puuid: 'eu', ready: true, playerSlots: full });
+    const other = make[1]!({ summonerName: 'Zeca', puuid: 'outro', ready: true, playerSlots: full });
+    const players = [{ puuid: 'eu', ready: meReady }, { puuid: 'outro', ready: otherReady }];
+    fetchMock.mockImplementation(async (url: string) =>
+      url === '/lol-lobby/v1/parties/player' ? new Response(JSON.stringify({ currentParty: { players } }), { status: 200 }) : new Response(null, { status: 204 }));
     const base = lobby([mine, other], mine);
     render(null, root);
     mount(withSignals({ lobby: ready({ ...base, canStartActivity: true, gameConfig: { ...base.gameConfig, showQuickPlaySlotSelection: true } }) }));
