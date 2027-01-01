@@ -8,12 +8,12 @@ import { activityLine, FriendCard, friendName, isActive, PRESENCE_ORDER, presenc
 import { AddFriend, Folder, FriendRequests, StatusEditor } from '../screens/social/FriendTools';
 import { friendDrag } from '../screens/lobby/InviteFriends';
 import { MemberMenu } from '../screens/lobby/MemberMenu';
-import { getJson } from '../screens/profile/data';
 import { useAction } from '../ui/useAction';
 import { useDecoded } from '../ui/useDecoded';
 import { useEscape } from '../ui/useEscape';
 import { Confirm } from './overlays/Confirm';
 import { prefs, setPrefs } from './prefs';
+import { useMyBackgroundSkin } from './useMyBackground';
 
 export { friendName, presenceOf, profileIcon, type Presence } from '../screens/social/FriendCard';
 
@@ -24,27 +24,9 @@ const availabilityKey = (a: string | undefined): TextKey => (a === 'away' ? 'sta
 /** Altura reservada ao cartão para não sair por baixo da janela. */
 const CARD_ROOM = 300;
 
-const MY_PROFILE = '/lol-summoner/v1/current-summoner/summoner-profile';
-
-/**
- * Splash do fundo do meu perfil (a mesma do Perfil), para o cabeçalho da gaveta. Lê de novo a cada vez que a gaveta abre
- * e pelo evento do perfil, porque `lcu.profile` guarda o perfil da sessão e não vê a troca de fundo.
- */
+/** Splash do fundo do meu perfil (a mesma do Perfil), para o cabeçalho da gaveta. */
 function useMySplash(lcu: Lcu, open: boolean): string | null {
-  const [skin, setSkin] = useState<number | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    void getJson<{ backgroundSkinId?: number }>(MY_PROFILE).then((p) => live && p && setSkin(p.backgroundSkinId ?? 0));
-    const off = lcu.events.onPrefix(MY_PROFILE, (_u, _t, data) => {
-      const id = (data as { backgroundSkinId?: unknown } | null)?.backgroundSkinId;
-      if (typeof id === 'number') setSkin(id);
-    });
-    return () => {
-      live = false;
-      off();
-    };
-  }, [lcu, open]);
+  const skin = useMyBackgroundSkin(lcu, open);
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     if (skin === null) return;

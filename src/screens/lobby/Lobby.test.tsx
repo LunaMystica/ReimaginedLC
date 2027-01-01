@@ -237,6 +237,23 @@ test('splash do perfil vira camada de fundo da coluna', async () => {
   expect(cols[1]!.querySelector('.rlc-col-splash')).toBeNull();
 });
 
+test('trocar o fundo do perfil atualiza a minha coluna na hora, sem reabrir o client', async () => {
+  let emit: (skinId: number) => void = () => {};
+  const lcu = withSignals({});
+  lcu.profile = async () => ({ backgroundSkinId: 1001 });
+  lcu.game = { ...lcu.game, splash: async (id) => (id ? `/arte-${id}.jpg` : null) };
+  lcu.events = { onPrefix: (_p, fn) => ((emit = (id) => fn('/lol-summoner/v1/current-summoner/summoner-profile', 'Update', { backgroundSkinId: id })), () => {}) };
+  mount(lcu);
+  await settle();
+  await settle();
+  const mine = () => root.querySelector<HTMLElement>('.rlc-col[data-local="true"] .rlc-col-splash')!.style.backgroundImage;
+  expect(mine()).toContain('/arte-1001.jpg');
+  act(() => emit(2002));
+  await settle();
+  await settle();
+  expect(mine()).toContain('/arte-2002.jpg');
+});
+
 test('a coluna com a mesma arte do fundo fica marcada, para não desenhar a imagem duas vezes', async () => {
   const lcu = withSignals({});
   lcu.profile = async () => ({ backgroundSkinId: 1001 });

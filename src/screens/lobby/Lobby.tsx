@@ -5,6 +5,7 @@ import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
 import { prefs } from '../../shell/prefs';
+import { useMyBackgroundSkin } from '../../shell/useMyBackground';
 import { t } from '../../i18n';
 import type { Lcu } from '../../lcu';
 import { request } from '../../lcu/request';
@@ -35,6 +36,8 @@ export const lobbyPanelOpen = signal(false);
 export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
   const [panel, setPanel] = useState<null | 'invite' | { botTeam: number } | { qp: 0 | 1 }>(null);
   const [dropping, setDropping] = useState(false);
+  // Meu fundo de perfil, ao vivo (o dos outros vem de `lcu.profile`, guardado pela sessão).
+  const myBackground = useMyBackgroundSkin(lcu);
   const [champions, setChampions] = useState<Map<number, Champion>>(new Map());
   const quickPlay = lcu.lobby.value.data?.gameConfig.showQuickPlaySlotSelection === true;
   useEffect(() => {
@@ -109,7 +112,7 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
       empty={empty}
       searching={lcu.search.value.data?.isCurrentlyInQueue === true}
       readyMarks={quickPlay}
-      splashSkin={quickPlay && m && !m.isBot ? m.playerSlots?.[0]?.skinId || (m.playerSlots?.[0]?.championId ?? 0) * 1000 || undefined : undefined}
+      splashSkin={(quickPlay && m && !m.isBot ? m.playerSlots?.[0]?.skinId || (m.playerSlots?.[0]?.championId ?? 0) * 1000 : 0) || (m && isLocal(m) ? myBackground : 0) || undefined}
       top={quickPlay && m && !m.isBot && m.playerSlots?.[0]?.championId ? <SlotRunes perks={m.playerSlots[0].perks} /> : undefined}
       slots={quickPlay && m && !m.isBot ? <SlotStrip slots={m.playerSlots} champions={champions} onEdit={isLocal(m) ? (i) => setPanel({ qp: i }) : undefined} /> : undefined}
     />
