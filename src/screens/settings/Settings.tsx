@@ -273,8 +273,10 @@ function Animations() {
           {t('stReadyPreview')}
         </button>
       </Row>
-      <Row name={t('stLobbyAnim')} desc={t('stLobbyAnimDesc')}>
+      <Row name={t('stQpOnePage')} desc={t('stQpOnePageDesc')}>
         <Switch label={t('stQpOnePage')} checked={p.qpOnePage} onChange={(qpOnePage) => setPrefs({ qpOnePage })} />
+      </Row>
+      <Row name={t('stLobbyAnim')} desc={t('stLobbyAnimDesc')}>
         <Switch label={t('stLobbyAnim')} checked={p.lobbyAnim} onChange={(lobbyAnim) => setPrefs({ lobbyAnim })} />
       </Row>
     </section>

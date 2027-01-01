@@ -216,6 +216,7 @@
   "rcCinema": "Cinema",
   "stLobbyAnim": "Entrada no lobby",
   "stQpOnePage": "Jogo Rápido: campeões e skins na mesma tela",
+  "stQpOnePageDesc": "Testa o seletor do Jogo Rápido sem as abas Campeão e Skin.",
   "stLobbyAnimDesc": "Jogadores sobem saindo do desfoque",
   "stClicks": "Som de cliques",
   "stClicksDesc": "Toque curto ao clicar em botões e abas",

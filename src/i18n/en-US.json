@@ -216,6 +216,7 @@
   "rcCinema": "Cinema",
   "stLobbyAnim": "Lobby entrance",
   "stQpOnePage": "Swiftplay: champions and skins on one page",
+  "stQpOnePageDesc": "Try the Swiftplay picker without the Champion and Skin tabs.",
   "stLobbyAnimDesc": "Players rise out of the blur",
   "stClicks": "Click sounds",
   "stClicksDesc": "Short sound when clicking buttons and tabs",
