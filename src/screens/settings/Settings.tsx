@@ -273,9 +273,6 @@ function Animations() {
           {t('stReadyPreview')}
         </button>
       </Row>
-      <Row name={t('stQpOnePage')} desc={t('stQpOnePageDesc')}>
-        <Switch label={t('stQpOnePage')} checked={p.qpOnePage} onChange={(qpOnePage) => setPrefs({ qpOnePage })} />
-      </Row>
       <Row name={t('stLobbyAnim')} desc={t('stLobbyAnimDesc')}>
         <Switch label={t('stLobbyAnim')} checked={p.lobbyAnim} onChange={(lobbyAnim) => setPrefs({ lobbyAnim })} />
       </Row>
@@ -475,6 +472,9 @@ function Appearance({ lcu, themes, onEdit }: { lcu: Lcu; themes: ThemeEngine; on
             <option value="cards">{t('stLobbyCards')}</option>
             <option value="classic">{t('stLobbyClassic')}</option>
           </select>
+        </Row>
+        <Row name={t('stQpOnePage')} desc={t('stQpOnePageDesc')}>
+          <Switch label={t('stQpOnePage')} checked={prefs.value.qpOnePage} onChange={(qpOnePage) => setPrefs({ qpOnePage })} />
         </Row>
       </section>
       <section class="rlc-st-card">
