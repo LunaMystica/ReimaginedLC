@@ -431,9 +431,11 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 /* 30. O chat da sala abre acima dos botões (Sair, Encontrar partida), sem cobri-los. */
 #rlc-root .rlc-app[data-screen="lobby"] .rlc-ctx { bottom: 92px; }
 
-/* 31. Clássico: quando a arte da coluna é a mesma do fundo, a coluna deixa o fundo aparecer, em vez de repetir a imagem deslocada. */
-#rlc-root .rlc-app .rlc-lobby[data-style="classic"] .rlc-stage > .rlc-col[data-same-bg] { background: transparent; }
-#rlc-root .rlc-app .rlc-lobby[data-style="classic"] .rlc-stage > .rlc-col[data-same-bg] > .rlc-col-splash { display: none; }
+/* 31. Quando a arte da coluna é a mesma do fundo, a coluna vira uma janela para o fundo, em vez de repetir a imagem deslocada.
+   Vale nos três estilos; nos de cartão fica só a borda. */
+#rlc-root .rlc-app .rlc-lobby[data-style] .rlc-stage > .rlc-col[data-same-bg] { background: transparent; }
+#rlc-root .rlc-app .rlc-lobby[data-style] .rlc-stage > .rlc-col[data-same-bg] > .rlc-col-splash { display: none; }
+#rlc-root .rlc-app .rlc-lobby:not([data-style="classic"]) .rlc-stage > .rlc-col[data-same-bg]::after { display: none; }
 
 /* 32. Barra de cima meio transparente: a arte do fundo aparece por trás. */
 #rlc-root .rlc-app .rlc-rail { background: rgba(19, 21, 39, 0.55); backdrop-filter: blur(6px); }
