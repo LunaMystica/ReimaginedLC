@@ -12,6 +12,7 @@
 @import "./css/postgame.css";
 @import "./css/spotify.css";
 @import "./css/preview.css";
+@import "./css/tooltip.css";
 @import "./css/readycheck.css";
 #rlc-root {
   position: fixed;

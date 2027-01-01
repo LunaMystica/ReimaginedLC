@@ -25,6 +25,7 @@ import { startAutoAccept } from '../plugins/autoAccept';
 import { startSpotify } from '../plugins/spotify';
 import { customCss, setCustomCss, startCustomCss } from '../theme/customCss';
 import { watchScrollEdges } from '../ui/scrollEdges';
+import { watchTooltips } from '../ui/tooltips';
 import { watchRiotNotices } from './riotNotices';
 
 /**
@@ -58,6 +59,7 @@ export async function start(): Promise<void> {
   root.dataset.visible = 'false';
   document.body.append(root);
   watchScrollEdges(root);
+  watchTooltips(root);
   watchRiotNotices();
 
   let observer: MutationObserver | undefined;
