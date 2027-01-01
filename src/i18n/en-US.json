@@ -1380,6 +1380,7 @@
   "penMember": "party member",
   "qpReady": "Ready",
   "qpCancelReady": "Cancel ready",
+  "qpDone": "Done",
   "qpEdit": "Champion & skin",
   "qpViewChampion": "Champion",
   "qpViewSkin": "Skin",

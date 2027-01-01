@@ -273,6 +273,14 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
     return save(next);
   });
   const skins = useOwnedSkins(summonerId, slot.championId);
+  // A arte da skin escolhida (ou a do campeão) vira o fundo da tela de escolha.
+  const [art, setArt] = useState<string | null>(null);
+  const skinShown = slot.championId ? slot.skinId || slot.championId * 1000 : 0;
+  useEffect(() => {
+    let live = true;
+    void lcu.game.splash(skinShown).then((p) => live && setArt(p));
+    return () => void (live = false);
+  }, [lcu, skinShown]);
   const [pages, setPages] = useState<RunePage[]>([]);
   const [allPages, setAllPages] = useState<RunePage[]>([]);
   const loadPages = () =>
@@ -311,23 +319,24 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
   };
   return (
     <section class="rlc-sheet-drawer rlc-qp" role="dialog" aria-label={t('qpTitle')}>
+      {art ? <img class="rlc-qp-art" src={art} alt="" /> : null}
       <header class="rlc-sheet-head">
         <nav class="rlc-sheet-tabs" role="tablist">
           {([0, 1] as const).map((i) =>
             i === 1 && hidden ? null : (
               <button type="button" key={i} role="tab" aria-selected={tab === i} onClick={() => setTab(i)}>
-                {t(i === 0 ? 'lobbyPosPrimary' : 'lobbyPosSecondary')}
+                {champions.get(slots[i].championId)?.icon ? <img src={champions.get(slots[i].championId)!.icon} alt="" /> : <i aria-hidden="true">+</i>}
+                <span>
+                  <small>{t(i === 0 ? 'lobbyPosPrimary' : 'lobbyPosSecondary')}</small>
+                  {champions.get(slots[i].championId)?.name ?? t('qpPickChampion')}
+                </span>
               </button>
             ),
           )}
         </nav>
-        <button type="button" class="rlc-button" data-variant="pill" onClick={onClose}>
-          {t('close')}
-        </button>
       </header>
       <aside class="rlc-sheet-preview">
         <div class="rlc-qp-pick">
-          {champions.get(slot.championId)?.icon ? <img src={champions.get(slot.championId)!.icon} alt="" /> : <span aria-hidden="true">?</span>}
           <h3>{champions.get(slot.championId)?.name ?? t('qpPickChampion')}</h3>
         </div>
         <div class="rlc-qp-positions" role="radiogroup" aria-label={t('qpPosition')}>
@@ -443,7 +452,7 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
           ) : (
             <div class="rlc-qp-grid">
               {list.map((c) => (
-                <button type="button" key={c.id} class="rlc-qp-champ" aria-label={c.name} title={c.name} aria-pressed={slot.championId === c.id} disabled={busy} onClick={() => pickChampion.run(c.id)}>
+                <button type="button" key={c.id} class="rlc-qp-champ" aria-label={c.name} aria-pressed={slot.championId === c.id} disabled={busy} onClick={() => pickChampion.run(c.id)}>
                   <img src={c.icon} alt="" loading="lazy" />
                   <span>{c.name}</span>
                 </button>
@@ -452,6 +461,11 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
           )}
         </div>
       </div>
+      <footer class="rlc-qp-foot">
+        <button type="button" class="rlc-button" data-variant="primary" onClick={onClose}>
+          {t('qpDone')}
+        </button>
+      </footer>
       {previewing ? <SkinPreview championId={slot.championId} skinId={previewing} onClose={() => setPreviewing(null)} /> : null}
       {editing ? <RuneEditor lcu={lcu} mode="full" initialPageId={currentPage?.id ?? null} onClose={() => void closeRunes()} /> : null}
     </section>
