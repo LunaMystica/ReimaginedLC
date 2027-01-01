@@ -402,14 +402,11 @@ test('convidar de novo: só para quem pode convidar', async () => {
 
 test('Jogo Rápido: visto em quem está pronto, skin da escolha principal no fundo e runas no topo', async () => {
   const slot = { championId: 103, skinId: 103015, positionPreference: 'MIDDLE', perks: '{"perkIds":[8112],"perkStyle":8100,"perkSubStyle":8200}', spell1: 4, spell2: 14 };
-  const mine = leader({ summonerName: 'Fulano', ready: true, playerSlots: [slot] });
-  const other = member({ summonerName: 'Zeca', ready: false });
+  const mine = leader({ summonerName: 'Fulano', ready: true, memberData: { isPlayerReady: 'true' }, playerSlots: [slot] });
+  const other = member({ summonerName: 'Zeca', ready: true, playerSlots: [slot] });
   const base = lobby([mine, other], mine);
-  const party = { currentParty: { players: [{ puuid: mine.puuid, ready: true }, { puuid: other.puuid, ready: false }] } };
-  fetchMock.mockImplementation(async (url: string) => {
-    const body = url === '/lol-game-data/assets/v1/perks.json' ? [{ id: 8112, name: 'Eletrocutar', iconPath: '/r/8112.png' }] : url === '/lol-lobby/v1/parties/player' ? party : null;
-    return body ? new Response(JSON.stringify(body), { status: 200 }) : new Response(null, { status: 204 });
-  });
+  fetchMock.mockImplementation(async (url: string) =>
+    url === '/lol-game-data/assets/v1/perks.json' ? new Response(JSON.stringify([{ id: 8112, name: 'Eletrocutar', iconPath: '/r/8112.png' }]), { status: 200 }) : new Response(null, { status: 204 }));
   const lcu = withSignals({ lobby: ready({ ...base, gameConfig: { ...base.gameConfig, showQuickPlaySlotSelection: true } }) });
   const asked: Array<number | undefined> = [];
   lcu.game = { ...lcu.game, splash: async (id) => (asked.push(id), null), champions: async () => new Map() };
@@ -448,20 +445,18 @@ test('Jogo Rápido: o botão conta os prontos e, depois do Pronto, o Sair vira C
   const show = (iLead: boolean, meReady: boolean, otherReady: boolean) => {
     fetchMock.mockClear();
     const make = iLead ? [leader, member] : [member, leader];
-    // A sala diz "pronto" para todos o tempo todo; quem apertou Pronto vem do grupo.
-    const mine = make[0]!({ summonerName: 'Fulano', puuid: 'eu', ready: true, playerSlots: full });
-    const other = make[1]!({ summonerName: 'Zeca', puuid: 'outro', ready: true, playerSlots: full });
-    const players = [{ puuid: 'eu', ready: meReady }, { puuid: 'outro', ready: otherReady }];
-    fetchMock.mockImplementation(async (url: string) =>
-      url === '/lol-lobby/v1/parties/player' ? new Response(JSON.stringify({ currentParty: { players } }), { status: 200 }) : new Response(null, { status: 204 }));
+    // `ready` vem sempre ligado; quem apertou Pronto tem `isPlayerReady`.
+    const mark = (on: boolean) => (on ? { memberData: { isPlayerReady: 'true' } } : {});
+    const mine = make[0]!({ summonerName: 'Fulano', puuid: 'eu', ready: true, ...mark(meReady), playerSlots: full });
+    const other = make[1]!({ summonerName: 'Zeca', puuid: 'outro', ready: true, ...mark(otherReady), playerSlots: full });
     const base = lobby([mine, other], mine);
     render(null, root);
     mount(withSignals({ lobby: ready({ ...base, canStartActivity: true, gameConfig: { ...base.gameConfig, showQuickPlaySlotSelection: true } }) }));
   };
   const main = () => root.querySelector<HTMLButtonElement>('.rlc-bar-end button')!;
   const sent = () => {
-    const c = call('/lol-lobby/v1/parties/ready')!;
-    return [c[1].method, c[1].body];
+    const c = call('/lol-lobby/v2/lobby/quickplayMemberData')!;
+    return [c[1].method, JSON.parse(String(c[1].body))];
   };
 
   show(false, false, true);
@@ -469,14 +464,14 @@ test('Jogo Rápido: o botão conta os prontos e, depois do Pronto, o Sair vira C
   expect(btn('Campeão e skin')).toBeDefined();
   expect(main().textContent).toBe('Pronto 1/2');
   await act(async () => main().click());
-  expect(sent()).toEqual(['PUT', '1']);
+  expect(sent()).toEqual(['PUT', { isPlayerReady: 'true' }]);
 
   show(false, true, false);
   await settle();
   expect(main().disabled).toBe(true);
   expect(btn('Sair')).toBeUndefined();
   await act(async () => btn('✕ Cancelar pronto')!.click());
-  expect(sent()).toEqual(['PUT', '0']);
+  expect(sent()).toEqual(['PUT', {}]);
 
   // Líder: conta enquanto falta alguém; com os outros prontos, busca.
   show(true, false, false);

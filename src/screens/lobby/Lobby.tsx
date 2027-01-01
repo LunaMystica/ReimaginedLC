@@ -18,39 +18,12 @@ import { Invites } from './Invites';
 import { MemberMenu } from './MemberMenu';
 import { Penalties, penaltiesOf } from './Penalties';
 import { arenaTeams, Column, Invited, Stage, type Participant } from './Stage';
-import { getJson } from '../profile/data';
 import { arenaTeamSize } from '../champselect/logic';
 import { QuickPlayEditor, slotsFilled, quickPlayProblem, SlotRunes, SlotStrip } from './QuickPlay';
 import type { Champion } from '../../data/gamedata';
 import { roseFindMatchHover } from '../../plugins/rose';
 
 const MEMBERS = '/lol-lobby/v2/lobby/members';
-
-/**
- * Quem apertou Pronto no grupo, por puuid. O `ready` dos membros em `/lol-lobby/v2/lobby` vem sempre ligado; o Pronto
- * do Jogo Rápido fica no grupo (parties), consultado a cada segundo enquanto há com quem esperar.
- */
-function usePartyReady(active: boolean): Set<string> {
-  const [ids, setIds] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    setIds(new Set());
-    if (!active) return;
-    let live = true;
-    const read = async () => {
-      const player = await getJson<{ currentParty?: { players?: Array<{ puuid: string; ready?: boolean }> } }>('/lol-lobby/v1/parties/player');
-      const next = (player?.currentParty?.players ?? []).filter((p) => p.ready === true).map((p) => p.puuid);
-      // Sem mudança, o mesmo conjunto: não redesenha a sala a cada segundo.
-      if (live) setIds((old) => (old.size === next.length && next.every((id) => old.has(id)) ? old : new Set(next)));
-    };
-    void read();
-    const timer = setInterval(() => void read(), 1000);
-    return () => {
-      live = false;
-      clearInterval(timer);
-    };
-  }, [active]);
-  return ids;
-}
 
 /**
  * Gaveta do lobby aberta (Jogo Rápido, convidar, bot). A gaveta fica dentro da tela e o chat da sala
@@ -79,8 +52,8 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
   const switchTeam = useAction((team: number) => request('POST', `/lol-lobby/v2/lobby/team/TEAM${team === 100 ? 1 : 2}`));
   const moveTo = useAction((subteamIndex: number, intraSubteamPosition: number) => request('PUT', '/lol-lobby/v2/lobby/subteamData', { subteamIndex, intraSubteamPosition }));
   const raw = lcu.lobby.value.data;
-  const partyReady = usePartyReady(quickPlay && (raw?.members.filter((m) => !m.isBot).length ?? 0) > 1);
-  const withReady = <T extends { puuid: string; ready: boolean }>(m: T): T => ({ ...m, ready: partyReady.has(m.puuid) });
+  // No Jogo Rápido o Pronto é a marca `isPlayerReady` de cada membro (o `ready` deles vem sempre ligado).
+  const withReady = <T extends { ready: boolean; memberData?: Record<string, string> | null }>(m: T): T => ({ ...m, ready: String(m.memberData?.isPlayerReady) === 'true' });
   const data = raw && quickPlay ? { ...raw, members: raw.members.map(withReady), localMember: withReady(raw.localMember) } : raw;
   // Lobby some antes da fase mudar (expulso, saiu): mostra vazio até a rota trocar.
   if (!data) return <section class="rlc-lobby" />;
@@ -334,7 +307,7 @@ export function Lobby({ lcu, onModes }: { lcu: Lcu; onModes: () => void }) {
   );
 }
 
-const READY = '/lol-lobby/v1/parties/ready';
+const READY = '/lol-lobby/v2/lobby/quickplayMemberData';
 
 /**
  * Pronto do Jogo Rápido em grupo: o botão conta quem já está pronto ("Pronto 1/2"), para todos. O líder passa a ter o
@@ -348,7 +321,7 @@ function readyState(me: Participant, members: Participant[], leader: boolean) {
   const count = others.filter((m) => m.ready).length + (me.ready ? 1 : 0);
   return {
     readied: me.ready,
-    start: { label: `${t('qpReady')} ${count}/${humans.length}`, path: READY, put: 1, enabled: !me.ready && slotsFilled(me.playerSlots) },
+    start: { label: `${t('qpReady')} ${count}/${humans.length}`, path: READY, put: { isPlayerReady: 'true' }, enabled: !me.ready && slotsFilled(me.playerSlots) },
   };
 }
 
@@ -376,7 +349,7 @@ interface BarProps {
   /** Ausente na sala personalizada, que não tem lobby aberto ou fechado. */
   partyType?: string;
   /** Ação principal: a do líder (Encontrar partida ou Iniciar) ou o Pronto de quem não é líder no Jogo Rápido. */
-  start: { label: string; path: string; enabled: boolean; put?: number } | null;
+  start: { label: string; path: string; enabled: boolean; put?: Record<string, string> } | null;
   /** Já deu Pronto no Jogo Rápido: o Sair vira "cancelar o pronto", como o X do client. */
   readied?: boolean;
   children?: ComponentChildren;
@@ -384,9 +357,9 @@ interface BarProps {
 
 /** Barra flutuante do Palco. Em busca, vira cronômetro com estimativa e Cancelar. */
 export function LobbyBar({ lcu, title, subtitle, onTitle, leader, partyType, start, readied, children }: BarProps) {
-  const unready = useAction(() => request('PUT', READY, 0));
+  const unready = useAction(() => request('PUT', READY, {}));
   const leave = useAction(() => request('DELETE', '/lol-lobby/v2/lobby'));
-  const begin = useAction((path: string, put?: number) => (put === undefined ? request('POST', path) : request('PUT', path, put)));
+  const begin = useAction((path: string, put?: Record<string, string>) => (put === undefined ? request('POST', path) : request('PUT', path, put)));
   const cancel = useAction(() => request('DELETE', '/lol-lobby/v2/lobby/matchmaking/search'));
   const party = useAction((type: string) => request('PUT', '/lol-lobby/v2/lobby/partyType', type));
   const search = lcu.search.value.data;
