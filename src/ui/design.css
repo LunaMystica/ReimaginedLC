@@ -842,3 +842,24 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-cs-bench .rlc-cs-champ[data-fav="true"] { position: relative; outline: 1px solid var(--rlc-color-accent); outline-offset: 2px; }
 #rlc-root .rlc-cs-bench .rlc-cs-champ[data-fav="true"]::before { content: '★'; position: absolute; top: -7px; right: -7px; z-index: 2; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--rlc-color-accent); color: var(--rlc-color-bg, #010a13); font-size: 11px; line-height: 1; pointer-events: none; }
 #rlc-root .rlc-cs-bench .rlc-cs-champ[data-fav="true"][data-cooldown="true"] img { opacity: 0.8; }
+
+/* 48. Todas as skins na seleção: grade no meio, com busca e favoritas. */
+#rlc-root .rlc-cs-carousel[data-all] { flex: 1; align-self: stretch; min-height: 0; margin-top: 0; }
+#rlc-root .rlc-cs-all { flex: 1; align-self: stretch; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--rlc-color-border); border-radius: 14px; background: var(--rlc-color-surface, #10121c); }
+#rlc-root .rlc-cs-all-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+#rlc-root .rlc-cs-all-head > b { margin-right: auto; font-size: 16px; }
+#rlc-root .rlc-cs-all-head button, #rlc-root .rlc-cs-all-head input { min-height: 30px; padding: 4px 12px; border: 1px solid var(--rlc-color-border); border-radius: var(--rlc-radius-pill, 999px); background: var(--rlc-color-bg, #010a13); color: var(--rlc-color-text); font: inherit; font-size: 13px; }
+#rlc-root .rlc-cs-all-head input { width: 150px; }
+#rlc-root .rlc-cs-all-head button { cursor: pointer; }
+#rlc-root .rlc-cs-all-head button[aria-pressed="true"], #rlc-root .rlc-cs-all-head .rlc-cs-all-close { border-color: var(--rlc-color-accent); color: var(--rlc-color-accent); }
+#rlc-root .rlc-cs-all-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 10px; padding: 2px; }
+#rlc-root .rlc-cs-all-cell { position: relative; }
+#rlc-root .rlc-cs-all-skin { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden; border: 2px solid var(--rlc-color-border); border-radius: 10px; background: var(--rlc-color-bg, #010a13); color: var(--rlc-color-text); cursor: pointer; }
+#rlc-root .rlc-cs-all-skin[aria-pressed="true"] { border-color: var(--rlc-color-accent); box-shadow: 0 0 14px var(--rlc-color-accent); }
+#rlc-root .rlc-cs-all-skin:hover:not(:disabled), #rlc-root .rlc-cs-all-skin:focus-visible { border-color: var(--rlc-color-accent); }
+#rlc-root .rlc-cs-all-skin img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#rlc-root .rlc-cs-all-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 6px 5px; background: linear-gradient(transparent, var(--rlc-color-shade, rgba(0, 0, 0, 0.85))); font-size: 12px; line-height: 1.2; text-align: center; }
+#rlc-root .rlc-cs-all-dots { position: absolute; top: 6px; right: 6px; display: flex; gap: 3px; }
+#rlc-root .rlc-cs-all-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--rlc-color-text); }
+#rlc-root .rlc-cs-all-cell > .rlc-skin-star { position: absolute; top: 4px; left: 4px; z-index: 2; }
+#rlc-root .rlc-cs-all-empty { flex: 1; color: var(--rlc-color-textMuted); }

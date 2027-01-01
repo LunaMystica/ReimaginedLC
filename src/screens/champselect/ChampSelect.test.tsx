@@ -434,6 +434,31 @@ test('croma selecionada mantém a skin mãe marcada', async () => {
   expect(root.querySelector('.rlc-cs-chroma[aria-pressed="true"]')!.getAttribute('aria-label')).toBe('Rubi');
 });
 
+test('"Todas as skins" abre a grade com busca e favoritas, escolhe a skin e fecha no Esc', async () => {
+  const skins = [skin(103000, { isBase: true }), skin(103001), skin(103002, { unlocked: false })];
+  setup(lockedMe(), { skins: ready(skins) });
+  await settle();
+  const names = () => [...root.querySelectorAll('.rlc-cs-all-skin')].map((b) => b.getAttribute('aria-label'));
+  await act(async () => btn('Todas as skins')!.click());
+  expect(names()).toEqual(['Skin 103000', 'Skin 103001']);
+  await act(async () => root.querySelector<HTMLButtonElement>('.rlc-cs-all-cell:last-child .rlc-skin-star')!.click());
+  await act(async () => btn('★ Favoritas')!.click());
+  expect(root.querySelectorAll('.rlc-cs-all-skin')).toHaveLength(1);
+  await act(async () => btn('★ Favoritas')!.click());
+  const input = root.querySelector<HTMLInputElement>('.rlc-cs-all input')!;
+  await act(async () => {
+    input.value = '103001';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  expect(names()).toEqual(['Skin 103001']);
+  await act(async () => root.querySelector<HTMLButtonElement>('.rlc-cs-all-skin')!.click());
+  await settle();
+  expect(call('/lol-champ-select/v1/session/my-selection').length).toBe(1);
+  await act(async () => void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+  expect(root.querySelector('.rlc-cs-all')).toBeNull();
+  setPrefs({ favSkins: [] });
+});
+
 const SPELLS = new Map([
   [4, { id: 4, name: 'Flash', icon: '/s/4.png', gameModes: ['CLASSIC', 'ARAM'] }],
   [14, { id: 14, name: 'Incendiar', icon: '/s/14.png', gameModes: ['CLASSIC', 'ARAM'] }],

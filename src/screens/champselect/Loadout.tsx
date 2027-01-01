@@ -7,6 +7,7 @@ import { SkinPreview } from '../../ui/SkinPreview';
 import { RandomSkinControls } from '../../ui/RandomSkinControls';
 import { favouritesFirst, prefs, randomSkinId, toggleFavSkin } from '../../shell/prefs';
 import { useAction } from '../../ui/useAction';
+import { useEscape } from '../../ui/useEscape';
 import { getJson } from '../profile/data';
 import { chooseRoseChroma, chooseRoseSkin, requestRoseMods, roseChoice, roseMods, roseModSelected, selectRoseMod } from '../../plugins/rose';
 import type { Cell } from './logic';
@@ -72,6 +73,13 @@ export function SkinCarousel({ skins, me, rose = false, pick = null, onPick, flo
   const [peek, setPeek] = useState<number | null>(null);
   const [previewing, setPreviewing] = useState<number | null>(null);
   const hide = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // "Todas as skins": grade no meio no lugar do carrossel, com busca e filtro de favoritas.
+  const [all, setAll] = useState(false);
+  const [query, setQuery] = useState('');
+  const [favsOnly, setFavsOnly] = useState(false);
+  useEffect(() => setQuery(''), [me.championId]);
+  // Com a prévia aberta o Escape é dela.
+  useEscape(() => !previewing && setAll(false));
   const carousel = useRef<HTMLDivElement>(null);
   useEffect(() => () => clearTimeout(hide.current), []);
   const keep = () => clearTimeout(hide.current);
@@ -113,6 +121,86 @@ export function SkinCarousel({ skins, me, rose = false, pick = null, onPick, flo
     const id = randomSkinId(shown.filter((s) => s.unlocked).map((s) => s.id), prefs.value.favSkins, parent?.id);
     if (id !== null) (onPick?.(null), apply.run(id));
   };
+  const chromaRow =
+    parent && chromas.length ? (
+      <div class="rlc-cs-chromas">
+        {chromas.map((c) => (
+          <button
+            type="button"
+            key={c.id}
+            class="rlc-cs-chroma"
+            data-rose={c.unlocked && parent.unlocked ? undefined : ''}
+            aria-label={c.name}
+            title={c.name}
+            aria-pressed={chroma ? chroma.id === c.id : c.id === me.selectedSkinId}
+            disabled={apply.pending}
+            style={c.colors?.[0] ? { background: c.colors[0] } : undefined}
+            onClick={() => chooseChroma(parent, c)}
+          />
+        ))}
+      </div>
+    ) : null;
+  const randomControls = <RandomSkinControls onRoll={roll} disabled={apply.pending || shown.filter((s) => s.unlocked).length < 2} />;
+  const previewButton = parent ? (
+    <button type="button" class="rlc-cs-pv-open" onClick={() => setPreviewing(skinOf([parent], me.selectedSkinId) ? me.selectedSkinId : parent.id)}>
+      {t('pvPreview')}
+    </button>
+  ) : null;
+  const preview = previewing ? <SkinPreview championId={me.championId} skinId={previewing} onClose={() => setPreviewing(null)} /> : null;
+
+  if (all) {
+    const needle = query.trim().toLowerCase();
+    const list = shown.filter((s) => (!favsOnly || prefs.value.favSkins.includes(s.id)) && s.name.toLowerCase().includes(needle));
+    return (
+      <div class="rlc-cs-carousel" data-all="true" ref={carousel}>
+        <div class="rlc-cs-all">
+          <div class="rlc-cs-all-head">
+            <b>
+              {t('skinAll')} ({shown.length})
+            </b>
+            <input type="search" value={query} placeholder={t('search')} aria-label={t('search')} onInput={(e) => setQuery(e.currentTarget.value)} />
+            <button type="button" aria-pressed={favsOnly} onClick={() => setFavsOnly(!favsOnly)}>
+              ★ {t('skinFavsOnly')}
+            </button>
+            {previewButton}
+            {randomControls}
+            <button type="button" class="rlc-cs-all-close" onClick={() => setAll(false)}>
+              {t('close')}
+            </button>
+          </div>
+          {list.length ? (
+            <div class="rlc-cs-all-grid">
+              {list.map((s) => {
+                const on = prefs.value.favSkins.includes(s.id);
+                return (
+                  <div class="rlc-cs-all-cell" key={s.id}>
+                    <button type="button" class="rlc-cs-all-skin" data-rose={s.unlocked ? undefined : ''} aria-label={s.name} title={s.name} aria-pressed={s === parent} disabled={apply.pending} onClick={() => chooseSkin(s)}>
+                      {s.tilePath ? <img src={s.tilePath} alt="" loading="lazy" /> : null}
+                      <span class="rlc-cs-all-name">{s.name}</span>
+                      <span class="rlc-cs-all-dots" aria-hidden="true">
+                        {chromasOf(s, rose).slice(0, 5).map((c) => (
+                          <i key={c.id} style={c.colors?.[0] ? { background: c.colors[0] } : undefined} />
+                        ))}
+                      </span>
+                      {s.unlocked ? null : <span class="rlc-cs-rose-badge">ROSE</span>}
+                    </button>
+                    <button type="button" class="rlc-skin-star" aria-pressed={on} aria-label={`${t('skinFav')}: ${s.name}`} title={t('skinFav')} onClick={() => toggleFavSkin(s.id)}>
+                      {on ? '★' : '☆'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p class="rlc-cs-all-empty">{t('skinNoMatch')}</p>
+          )}
+          {chromaRow}
+        </div>
+        {preview}
+      </div>
+    );
+  }
+
   return (
     <div class="rlc-cs-carousel" data-flow={flow ? 'true' : undefined} ref={carousel}>
       <div class="rlc-cs-skin-tools">
@@ -121,12 +209,13 @@ export function SkinCarousel({ skins, me, rose = false, pick = null, onPick, flo
             {fav ? '★' : '☆'}
           </button>
         ) : null}
-        {parent ? (
-          <button type="button" class="rlc-cs-pv-open" onClick={() => setPreviewing(skinOf([parent], me.selectedSkinId) ? me.selectedSkinId : parent.id)}>
-            {t('pvPreview')}
+        {previewButton}
+        {shown.length > 1 ? (
+          <button type="button" class="rlc-cs-pv-open" onClick={() => (setHovered(null), setAll(true))}>
+            {t('skinAll')}
           </button>
         ) : null}
-        <RandomSkinControls onRoll={roll} disabled={apply.pending || shown.filter((s) => s.unlocked).length < 2} />
+        {randomControls}
       </div>
       {/* No carrossel grande o cartão já é a prévia e as cromas ficam embaixo do nome: sem painel de hover (ele ficava atrás dos cartões). */}
       {hovered && !flow ? (
@@ -173,7 +262,7 @@ export function SkinCarousel({ skins, me, rose = false, pick = null, onPick, flo
           </button>
         </div>
       ) : null}
-      {previewing ? <SkinPreview championId={me.championId} skinId={previewing} onClose={() => setPreviewing(null)} /> : null}
+      {preview}
       <div class="rlc-cs-skins">
         {flow ? (
           <button type="button" class="rlc-cs-flow-nav" data-dir="prev" aria-label={t('previous')} title={t('previous')} disabled={apply.pending || at <= 0} onClick={() => step(-1)}>
@@ -224,24 +313,7 @@ export function SkinCarousel({ skins, me, rose = false, pick = null, onPick, flo
           {modButtons.length ? <div class="rlc-cs-flow-mods">{modButtons}</div> : null}
         </div>
       ) : null}
-      {parent && chromas.length ? (
-        <div class="rlc-cs-chromas">
-          {chromas.map((c) => (
-            <button
-              type="button"
-              key={c.id}
-              class="rlc-cs-chroma"
-              data-rose={c.unlocked && parent.unlocked ? undefined : ''}
-              aria-label={c.name}
-              title={c.name}
-              aria-pressed={chroma ? chroma.id === c.id : c.id === me.selectedSkinId}
-              disabled={apply.pending}
-              style={c.colors?.[0] ? { background: c.colors[0] } : undefined}
-              onClick={() => chooseChroma(parent, c)}
-            />
-          ))}
-        </div>
-      ) : null}
+      {chromaRow}
     </div>
   );
 }
