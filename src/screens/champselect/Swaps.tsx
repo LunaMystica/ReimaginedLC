@@ -101,7 +101,7 @@ function SwapCard({ route, incoming, contract, who, mine, theirs }: { route: str
  * cartões podem ser pegos; os outros esperam a finalização, como no client. Sem cartões (ARAM antigo) há rolagem.
  */
 /** Espera depois de uma troca, e num campeão que acabou de chegar ao banco (a mesma do client). */
-export const BENCH_COOLDOWN_MS = 3000;
+export const BENCH_COOLDOWN_MS = 0;
 
 /** Campeões que chegaram ao banco há menos de `BENCH_COOLDOWN_MS` (um aliado acabou de trocar). */
 /** Som quando um favorito chega ao banco; o que eu mesmo acabei de devolver não conta. */
