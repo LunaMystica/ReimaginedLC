@@ -430,3 +430,19 @@ test('ranqueadas: brasão do League Old Ranks (já recortado) cabe inteiro; o em
     delete (window as { __leagueOldRanks?: unknown }).__leagueOldRanks;
   }
 });
+
+test('meu perfil: o fundo é lido de novo a cada vez, mesmo com o perfil da sessão guardado', async () => {
+  fetchMock.mockImplementation(async (url: string) => {
+    const body = url === '/lol-summoner/v1/current-summoner/summoner-profile' ? { backgroundSkinId: 103000 } : routes(url);
+    return body === null ? new Response(null, { status: 404 }) : new Response(JSON.stringify(body), { status: 200 });
+  });
+  const lcu = mount();
+  lcu.currentSummoner.value = ready({ puuid: 'me', summonerId: 1 }) as Lcu['currentSummoner']['value'];
+  lcu.profile = async () => ({ backgroundSkinId: 999000 });
+  act(() => render(null, root));
+  act(() => render(<Profile lcu={lcu} puuid="me" />, root));
+  await settle();
+  await settle();
+  await settle();
+  expect(root.querySelector<HTMLElement>('.rlc-pf-bg')!.style.backgroundImage).toContain('/s/103000.jpg');
+});

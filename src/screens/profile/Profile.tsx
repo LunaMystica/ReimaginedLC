@@ -2,6 +2,7 @@ import { Loader } from '../../ui/Loader';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { locale, t, type TextKey } from '../../i18n';
+import { useMyBackgroundSkin } from '../../shell/useMyBackground';
 import type { Lcu } from '../../lcu';
 import type { LolGameQueuesQueue } from '../../lcu/types';
 import { PillMenu } from '../../ui/PillMenu';
@@ -109,6 +110,8 @@ export function Profile({ lcu, puuid }: { lcu: Lcu; puuid: string }) {
     void lcu.profile(puuid).then((p) => live && setSkin(p?.backgroundSkinId ?? 0));
     return () => void (live = false);
   }, [lcu, puuid]);
+  const fresh = useMyBackgroundSkin(lcu, own);
+  const mine = own ? fresh : null;
   // O que foi trocado na janela vale por cima do que veio da LCU (o perfil público fica em cache na sessão).
   const [edited, setEdited] = useState<Look | null>(null);
   // Aba da janela de identidade aberta; null = fechada.
@@ -123,7 +126,8 @@ export function Profile({ lcu, puuid }: { lcu: Lcu; puuid: string }) {
     banner: summary?.bannerId ?? '1',
     title: summary?.title?.itemId ? String(summary.title.itemId) : '',
     titleName: summary?.title?.name ?? '',
-    skin,
+    // O meu vem ao vivo: `lcu.profile` guarda o da sessão e, ao voltar ao Perfil, mostraria o fundo antigo.
+    skin: mine ?? skin,
     level,
   };
   const [splashUrl, setSplashUrl] = useState<string | null>(null);
