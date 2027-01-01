@@ -81,7 +81,7 @@ test('croma possuída é escolhida na vaga; salvar e aplicar uma montagem grava 
   const puts: Slot[][] = [];
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     if (url === '/lol-champions/v1/inventories/1/champions/103/skins')
-      return new Response(JSON.stringify([{ id: 103001, name: 'Outra', ownership: { owned: true }, chromas: [{ id: 103002, name: 'Croma', ownership: { owned: true } }, { id: 103003, name: 'Sem posse', ownership: { owned: false } }] }]));
+      return new Response(JSON.stringify([{ id: 103001, name: 'Outra', ownership: { owned: true }, chromas: [{ id: 103002, name: 'Croma', chromaPath: '/c/croma.png', ownership: { owned: true } }, { id: 103003, name: 'Sem posse', ownership: { owned: false } }] }]));
     if (init?.method === 'PUT') puts.push(JSON.parse(String(init.body)));
     return new Response('null');
   });
@@ -94,6 +94,12 @@ test('croma possuída é escolhida na vaga; salvar e aplicar uma montagem grava 
   await act(async () => root.querySelector<HTMLButtonElement>('.rlc-qp-chromas button')!.click());
   await vi.waitFor(() => expect(puts).toHaveLength(1));
   expect(puts[0]![0]!.skinId).toBe(103002);
+  // Passar o mouse na croma mostra ela no cartão; Prévia abre a tela cheia.
+  await act(async () => void root.querySelector('.rlc-qp-chromas button')!.dispatchEvent(new MouseEvent('mouseenter')));
+  expect(root.querySelector('.rlc-qp-skin-pick img')!.getAttribute('src')).toBe('/c/croma.png');
+  await act(async () => root.querySelector<HTMLButtonElement>('.rlc-qp-skin-view')!.click());
+  expect(document.querySelector('.rlc-pv')).not.toBeNull();
+  await act(async () => document.querySelector<HTMLButtonElement>('.rlc-pv-x')!.click());
   await act(async () => root.querySelector<HTMLButtonElement>('.rlc-qp-preset-save')!.click());
   await vi.waitFor(() => expect(root.querySelector<HTMLButtonElement>('.rlc-qp-preset button')!.disabled).toBe(false));
   await act(async () => root.querySelector<HTMLButtonElement>('.rlc-qp-preset button')!.click());

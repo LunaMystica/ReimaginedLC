@@ -121,6 +121,11 @@ export function SkinCarousel({ skins, me, rose = false, pick = null, onPick, flo
             {fav ? '★' : '☆'}
           </button>
         ) : null}
+        {parent ? (
+          <button type="button" class="rlc-cs-pv-open" onClick={() => setPreviewing(skinOf([parent], me.selectedSkinId) ? me.selectedSkinId : parent.id)}>
+            {t('pvPreview')}
+          </button>
+        ) : null}
         <RandomSkinControls onRoll={roll} disabled={apply.pending || shown.filter((s) => s.unlocked).length < 2} />
       </div>
       {/* No carrossel grande o cartão já é a prévia e as cromas ficam embaixo do nome: sem painel de hover (ele ficava atrás dos cartões). */}

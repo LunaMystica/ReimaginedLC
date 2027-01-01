@@ -5,6 +5,7 @@ import { request } from '../../lcu/request';
 import type { LolLobbyQuickPlayPresetSlotDto } from '../../lcu/types';
 import type { Champion, Spell } from '../../data/gamedata';
 import { RoleIcon } from '../../ui/RoleIcon';
+import { SkinPreview } from '../../ui/SkinPreview';
 import { RandomSkinControls } from '../../ui/RandomSkinControls';
 import { favouritesFirst, MAX_PRESETS, prefs, randomSkinId, setPrefs, toggleFavSkin } from '../../shell/prefs';
 import { useAction } from '../../ui/useAction';
@@ -105,7 +106,7 @@ interface SkinEntry {
   name: string;
   tilePath?: string;
   ownership?: { owned?: boolean };
-  chromas?: Array<{ id: number; name: string; colors?: string[]; ownership?: { owned?: boolean } }>;
+  chromas?: Array<{ id: number; name: string; colors?: string[]; chromaPath?: string; ownership?: { owned?: boolean } }>;
 }
 
 const skinsUrl = (summonerId: number, championId: number) => `/lol-champions/v1/inventories/${summonerId}/champions/${championId}/skins`;
@@ -240,7 +241,10 @@ function Presets({ slots, champions, disabled, onApply }: { slots: [Slot, Slot];
 export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, initial, scarce = [], onClose }: { lcu: Lcu; slots: Slot[] | undefined; queueId: number; summonerId: number; initial: 0 | 1; scarce?: string[]; onClose: () => void }) {
   const [editing, setEditing] = useState<RunePage[] | null>(null);
   // Com o editor de runas aberto, o Escape fecha só ele.
-  useEscape(() => !editing && onClose());
+  // Prévia em tela cheia (skin ou croma) e a croma sob o mouse, mostrada no cartão.
+  const [previewing, setPreviewing] = useState<number | null>(null);
+  const [peek, setPeek] = useState<number | null>(null);
+  useEscape(() => !editing && !previewing && onClose());
   const [tab, setTab] = useState<0 | 1>(initial);
   const [query, setQuery] = useState('');
   // O painel grande mostra os campeões ou as skins do campeão da vaga.
@@ -411,19 +415,24 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
               {favouritesFirst(skins, prefs.value.favSkins).map((s) => {
                 const chosen = slot.skinId || slot.championId * 1000;
                 const fav = prefs.value.favSkins.includes(s.id);
+                const mine = s.chromas?.find((c) => c.id === chosen);
+                const shownChroma = s.chromas?.find((c) => c.id === peek) ?? mine;
                 return (
                   <div class="rlc-qp-skin" key={s.id} data-on={chosen === s.id || s.chromas?.some((c) => c.id === chosen) ? 'true' : undefined}>
                     <button type="button" class="rlc-qp-skin-pick" role="radio" aria-checked={chosen === s.id} disabled={busy} onClick={() => put.run(withSlot({ skinId: s.id }))}>
-                      {s.tilePath ? <img src={s.tilePath} alt="" loading="lazy" /> : null}
+                      {shownChroma?.chromaPath ? <img src={shownChroma.chromaPath} alt="" data-chroma="true" /> : s.tilePath ? <img src={s.tilePath} alt="" loading="lazy" /> : null}
                       <span>{s.name}</span>
                     </button>
                     <button type="button" class="rlc-skin-star" aria-pressed={fav} aria-label={`${t('skinFav')}: ${s.name}`} title={t('skinFav')} onClick={() => toggleFavSkin(s.id)}>
                       {fav ? '★' : '☆'}
                     </button>
+                    <button type="button" class="rlc-qp-skin-view" aria-label={`${t('pvPreview')}: ${s.name}`} title={t('pvPreview')} onClick={() => setPreviewing(mine?.id ?? s.id)}>
+                      {t('pvPreview')}
+                    </button>
                     {s.chromas?.length ? (
                       <div class="rlc-qp-chromas">
                         {s.chromas.map((c) => (
-                          <button type="button" key={c.id} class="rlc-cs-chroma" role="radio" aria-checked={chosen === c.id} aria-label={c.name} title={c.name} disabled={busy} style={c.colors?.[0] ? { background: c.colors[0] } : undefined} onClick={() => put.run(withSlot({ skinId: c.id }))} />
+                          <button type="button" key={c.id} class="rlc-cs-chroma" role="radio" aria-checked={chosen === c.id} aria-label={c.name} title={c.name} disabled={busy} style={c.colors?.[0] ? { background: c.colors[0] } : undefined} onMouseEnter={() => setPeek(c.id)} onMouseLeave={() => setPeek(null)} onFocus={() => setPeek(c.id)} onBlur={() => setPeek(null)} onClick={() => put.run(withSlot({ skinId: c.id }))} />
                         ))}
                       </div>
                     ) : null}
@@ -443,6 +452,7 @@ export function QuickPlayEditor({ lcu, slots: current, queueId, summonerId, init
           )}
         </div>
       </div>
+      {previewing ? <SkinPreview championId={slot.championId} skinId={previewing} onClose={() => setPreviewing(null)} /> : null}
       {editing ? <RuneEditor lcu={lcu} mode="full" initialPageId={currentPage?.id ?? null} onClose={() => void closeRunes()} /> : null}
     </section>
   );

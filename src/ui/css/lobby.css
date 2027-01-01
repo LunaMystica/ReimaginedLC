@@ -194,3 +194,6 @@
 #rlc-root .rlc-qp-presets button:hover:not(:disabled) { color: var(--rlc-color-accent); }
 #rlc-root .rlc-qp-presets .rlc-qp-preset-save { border: 1px dashed var(--rlc-color-border); border-radius: 999px; }
 #rlc-root .rlc-qp-presets button:disabled { opacity: 0.5; cursor: default; }
+#rlc-root .rlc-qp-skins img[data-chroma='true'] { object-fit: contain; }
+#rlc-root .rlc-qp-skins .rlc-qp-skin > .rlc-qp-skin-view { position: absolute; top: 6px; left: 6px; flex: none; padding: 5px 10px; border: 1px solid var(--rlc-color-border); border-radius: 999px; background: var(--rlc-color-bg); color: var(--rlc-color-text); font: inherit; font-size: 11px; cursor: pointer; }
+#rlc-root .rlc-qp-skins .rlc-qp-skin-view:hover { border-color: var(--rlc-color-accent); }
