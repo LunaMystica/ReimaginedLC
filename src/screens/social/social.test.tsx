@@ -148,7 +148,10 @@ test('chat de contexto: acha a conversa pelo id da sala e começa aberto; recolh
   expect(root.querySelector('.rlc-ctx')!.getAttribute('data-open')).toBe('true');
   expect(root.querySelector('.rlc-chat-msgs')!.textContent).toContain('mid?');
   act(() => root.querySelector<HTMLButtonElement>('.rlc-ctx-toggle')!.click());
-  expect(root.querySelector('.rlc-ctx-count')!.textContent).toBe('3');
+  // O que já apareceu não conta de novo; só o que chega depois.
+  expect(root.querySelector('.rlc-ctx-count')).toBeNull();
+  await act(async () => emit('/lol-chat/v1/conversations/abc-123@champ-select.pvp.net/messages/m2', 'Create', msg('m2', 'top?')));
+  expect(root.querySelector('.rlc-ctx-count')!.textContent).toBe('1');
   // Sai da tela e volta (o App desmonta o chat): a mesma sala continua recolhida.
   act(() => render(null, root));
   act(() => render(<ContextChat key="abc-123" lcu={lcu} roomId="abc-123" />, root));
@@ -395,4 +398,23 @@ test('chat da sala começa recolhido por padrão e abre no clique', async () => 
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
   act(() => toggle.click());
   expect(toggle.getAttribute('aria-expanded')).toBe('true');
+});
+
+test('chat da sala recolhido: o contador ignora entradas, saídas, o Sona e as minhas mensagens', async () => {
+  prefs.value = { ...DEFAULT_PREFS, chatCollapsed: true };
+  fetchMock.mockImplementation(async (url: string) =>
+    url === '/lol-chat/v1/conversations/sala2%40cs/messages'
+      ? new Response(JSON.stringify([
+          { ...msg('1', 'joined_room'), type: 'system' },
+          { ...msg('2', 'left_room'), type: 'system' },
+          { ...msg('3', 'Senna build ready - Sona', ''), type: 'celebration' },
+          msg('4', 'minha', 'eu'),
+          msg('5', 'gl hf'),
+        ]))
+      : new Response(null, { status: 204 }),
+  );
+  const lcu = withValues({ chatMe: ready({ puuid: 'eu' }), conversations: ready([{ id: 'sala2@cs', unreadMessageCount: 5, type: 'championSelect' }]) });
+  act(() => render(<ContextChat lcu={lcu} roomId="sala2" />, root));
+  await settle();
+  expect(root.querySelector('.rlc-ctx-count')!.textContent).toBe('1');
 });

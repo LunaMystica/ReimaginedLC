@@ -468,7 +468,7 @@ test('Sona: os números da mensagem do chat vão para os cartões dos aliados, p
   await settle();
   await settle();
   const cards = [...root.querySelectorAll('.rlc-cs-side[data-side="mine"] .rlc-cs-cell')];
-  expect(cards[0]!.querySelector('.rlc-cs-sona')!.textContent).toBe('32.7%2.39 KDAHex 1717🐂 Deadweight');
+  expect(cards[0]!.querySelector('.rlc-cs-sona')!.textContent).toBe('🐂32.7%2.39 KDA⬡1717');
   expect(cards[1]!.querySelector('.rlc-cs-sona')).toBeNull();
 });
 

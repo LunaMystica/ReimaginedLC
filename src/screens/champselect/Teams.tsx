@@ -295,11 +295,14 @@ function Slot({ cell, acting, left, intent, local, champions, spells, name, spla
         </span>
         <Rank puuid={puuid} queue={rankQueue} />
         {stat ? (
-          <span class="rlc-cs-stats rlc-cs-sona" title={t('csSonaStats').replace('{n}', String(sona!.games))}>
+          <span class="rlc-cs-stats rlc-cs-sona" title={`${stat.title} · ${t('csSonaStats').replace('{n}', String(sona!.games))}`}>
+            {/* Só o desenho do título: o nome dele numa linha própria não cabia no cartão. */}
+            <span role="img" aria-label={stat.title}>
+              {stat.title.split(' ')[0]}
+            </span>
             <span>{stat.winRate}</span>
             <span>{`${stat.kda} KDA`}</span>
-            {stat.score ? <span>{`${stat.hex ? 'Hex ' : '★ '}${stat.score}`}</span> : null}
-            <em>{stat.title}</em>
+            {stat.score ? <span>{`${stat.hex ? '⬡' : '★'}${stat.score}`}</span> : null}
           </span>
         ) : puuid ? (
           <PlayerLine puuid={puuid} />

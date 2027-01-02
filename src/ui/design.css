@@ -864,7 +864,6 @@ body[data-rlc-sona="closing"] > .sona-modal-overlay { display: none; }
 #rlc-root .rlc-cs-all-cell > .rlc-skin-star { position: absolute; top: 4px; left: 4px; z-index: 2; }
 #rlc-root .rlc-cs-all-empty { flex: 1; color: var(--rlc-color-textMuted); }
 
-/* 49. Números do Sona no cartão do aliado. */
-#rlc-root .rlc-cs-sona { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
-#rlc-root .rlc-cs-sona em { padding: 0 6px; border: 1px solid var(--rlc-color-border); border-radius: var(--rlc-radius-pill, 999px); background: var(--rlc-color-bg, #010a13); font-style: normal; white-space: nowrap; }
-#rlc-root .rlc-cs-sona-note { max-width: 260px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--rlc-color-textMuted); font-size: 12px; }
+/* 49. Números do Sona no cartão do aliado (numa linha só) e o aviso dele no canto inferior direito. */
+#rlc-root .rlc-cs-sona { display: flex; align-items: center; column-gap: 4px; letter-spacing: -0.01em; overflow: hidden; white-space: nowrap; }
+#rlc-root .rlc-cs-sona-note { grid-column: 3; grid-row: 2; align-self: center; justify-self: end; z-index: 2; max-width: 100%; margin: 0 0 16px; text-align: right; color: var(--rlc-color-textMuted); font-size: 12px; line-height: 1.3; }

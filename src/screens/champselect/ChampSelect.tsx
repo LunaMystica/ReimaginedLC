@@ -446,7 +446,6 @@ export function ChampSelect({ lcu }: { lcu: Lcu }) {
       <footer class="rlc-cs-bar">
         {local ? (
           <Loadout
-            notice={sona.notice}
             me={local}
             spells={spells}
             gameMode={lcu.gameflowSession.value.data?.gameData?.queue?.gameMode ?? null}
@@ -476,6 +475,11 @@ export function ChampSelect({ lcu }: { lcu: Lcu }) {
           {locked && !mainAction && !gridless ? <span class="rlc-cs-locked">{t('csLockedYou')} ✓</span> : null}
         </div>
       </footer>
+      {sona.notice ? (
+        <p key={sona.notice} class="rlc-cs-sona-note" role="status">
+          Sona · {sona.notice}
+        </p>
+      ) : null}
       {dodging ? (
         <Confirm
           message={t('csDodgeConfirm')}

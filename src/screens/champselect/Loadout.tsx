@@ -424,7 +424,7 @@ function useKeystone(id: number | undefined): { name: string; iconPath: string }
  * o botão que abre o editor de runas e a sentinela.
  * Escolher no slot o feitiço do outro slot troca os dois, como no client da Riot.
  */
-export function Loadout({ me, spells, gameMode, pageName, keystone, onRunes, summonerId, runes = true, ward = true, notice = null }: { notice?: string | null; me: Cell; spells: Map<number, Spell>; gameMode: string | null; pageName: string | null; keystone?: number; onRunes: () => void; summonerId?: number | null; runes?: boolean; ward?: boolean }) {
+export function Loadout({ me, spells, gameMode, pageName, keystone, onRunes, summonerId, runes = true, ward = true }: { me: Cell; spells: Map<number, Spell>; gameMode: string | null; pageName: string | null; keystone?: number; onRunes: () => void; summonerId?: number | null; runes?: boolean; ward?: boolean }) {
   const rune = useKeystone(runes ? keystone : undefined);
   const [open, setOpen] = useState<1 | 2 | null>(null);
   const setSpells = useAction((body: { spell1Id?: number; spell2Id?: number }) => request('PATCH', MY_SELECTION, body));
@@ -475,11 +475,6 @@ export function Loadout({ me, spells, gameMode, pageName, keystone, onRunes, sum
         </div>
       )}
       {ward ? <WardPicker summonerId={summonerId} /> : null}
-      {notice ? (
-        <span key={notice} class="rlc-cs-sona-note" role="status" title={notice}>
-          Sona · {notice}
-        </span>
-      ) : null}
     </div>
   );
 }

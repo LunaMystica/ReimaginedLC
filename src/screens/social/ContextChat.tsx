@@ -5,7 +5,8 @@ import type { Lcu } from '../../lcu';
 import { request } from '../../lcu/request';
 import { prefs } from '../../shell/prefs';
 import { useAction } from '../../ui/useAction';
-import { ChatBody } from './Chat';
+import { ownSona, sonaNotice } from '../champselect/sonaStats';
+import { ChatBody, useConversation } from './Chat';
 
 /** Credenciais da sala, como lobby, seleção e pós-jogo as mandam. */
 export interface RoomJoin {
@@ -18,6 +19,8 @@ export interface RoomJoin {
 const chosen = new Map<string, boolean>();
 /** Salas do pós-jogo em que o usuário ligou as mensagens dos jogadores (o client da Riot as esconde até pedir). */
 const optedIn = new Set<string>();
+/** Mensagens que já passaram com o painel aberto. */
+const seen = new Set<string>();
 /** Chat da sala aberto e à vista: o lobby sobe o nome da primeira vaga só enquanto ele ocupa o canto (lobby.css). */
 export const roomChatOpen = signal(false);
 /** Duração da animação de fechar (a mesma do CSS de `.rlc-ctx`). */
@@ -55,6 +58,13 @@ export function ContextChat({ lcu, roomId, join, hidden = false }: { lcu: Lcu; r
     roomChatOpen.value = shown;
     return () => void (roomChatOpen.value = false);
   }, [shown]);
+  // O contador vale só conversa de outras pessoas: entradas, saídas, avisos do client e o Sona não contam
+  // (o `unreadMessageCount` da LCU serve só para saber se há algo não lido).
+  const messages = useConversation(lcu, conversation?.id ?? null);
+  const me = lcu.chatMe.value.data?.puuid;
+  useEffect(() => {
+    if (shown) for (const m of messages) seen.add(`${conversation.id}/${m.id}`);
+  }, [shown, messages]);
   const eog = join?.type === 'postGame' || conversation?.type === 'postGame';
   // Religar o corpo do chat depois do pedido relê o histórico, já com as mensagens dos jogadores.
   const [players, setPlayers] = useState(() => !!roomId && optedIn.has(roomId));
@@ -66,7 +76,9 @@ export function ContextChat({ lcu, roomId, join, hidden = false }: { lcu: Lcu; r
     setPlayers(next);
   });
   if (!conversation) return null;
-  const unread = conversation.unreadMessageCount ?? 0;
+  const unread = conversation.unreadMessageCount
+    ? messages.filter((m) => (m.type === 'chat' || m.type === 'groupchat') && !(me && m.fromPuuid === me) && !ownSona(m, me) && !sonaNotice(m, me) && !seen.has(`${conversation.id}/${m.id}`)).length
+    : 0;
   return (
     <section class="rlc-ctx" data-open={open ? 'true' : undefined} data-hidden={hidden ? 'true' : undefined} aria-hidden={hidden ? 'true' : undefined}>
       <button type="button" class="rlc-ctx-toggle" aria-expanded={open} onClick={toggle}>
