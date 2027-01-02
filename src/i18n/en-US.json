@@ -1389,6 +1389,7 @@
   "skinAll": "All skins",
   "skinFavsOnly": "Favourites",
   "skinNoMatch": "No skin matches",
+  "csSonaStats": "Sona · last {n} games in this mode",
   "skinFav": "Favourite skin",
   "skinRandomAuto": "Random skin",
   "skinRandomHint": "Picks a random owned skin when you choose a champion (favourites first)",

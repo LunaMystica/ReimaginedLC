@@ -459,6 +459,19 @@ test('"Todas as skins" abre a grade com busca e favoritas, escolhe a skin e fech
   setPrefs({ favSkins: [] });
 });
 
+test('Sona: os números da mensagem do chat vão para os cartões dos aliados, por andar', async () => {
+  const body = 'Sona ♫ Team pool, last 50 games in this mode:\nF1: 🐂 Deadweight|WR32.7%|KDA2.39|Hex1717\nF2: 🆕 Newbie|WR--|Score--';
+  fetchMock.mockImplementation(async (url: string) =>
+    url.endsWith('/lol-chat/v1/conversations/sala%40cs/messages') ? new Response(JSON.stringify([{ id: '1', body, type: 'celebration', fromPuuid: '', timestamp: '' }])) : new Response(null, { status: 204 }),
+  );
+  setup(session({ myTeam: [me, ally], chatDetails: { multiUserChatId: 'sala' } as never }), { conversations: ready([{ id: 'sala@cs', type: 'championSelect' }]) });
+  await settle();
+  await settle();
+  const cards = [...root.querySelectorAll('.rlc-cs-side[data-side="mine"] .rlc-cs-cell')];
+  expect(cards[0]!.querySelector('.rlc-cs-sona')!.textContent).toBe('32.7%2.39 KDAHex 1717🐂 Deadweight');
+  expect(cards[1]!.querySelector('.rlc-cs-sona')).toBeNull();
+});
+
 const SPELLS = new Map([
   [4, { id: 4, name: 'Flash', icon: '/s/4.png', gameModes: ['CLASSIC', 'ARAM'] }],
   [14, { id: 14, name: 'Incendiar', icon: '/s/14.png', gameModes: ['CLASSIC', 'ARAM'] }],

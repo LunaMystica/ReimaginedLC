@@ -1389,6 +1389,7 @@
   "skinAll": "Todas as skins",
   "skinFavsOnly": "Favoritas",
   "skinNoMatch": "Nenhuma skin encontrada",
+  "csSonaStats": "Sona · últimas {n} partidas neste modo",
   "skinFav": "Skin favorita",
   "skinRandomAuto": "Skin aleatória",
   "skinRandomHint": "Sorteia uma skin sua ao escolher o campeão (favoritas primeiro)",

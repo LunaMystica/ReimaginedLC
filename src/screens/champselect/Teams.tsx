@@ -9,6 +9,7 @@ import { positionKey } from '../lobby/format';
 import { BRAVERY, displayedChampion, type ArenaBan, type Cell, type Subteam } from './logic';
 import { recentOf, type RealName, type Recent } from './names';
 import { useDecoded } from '../../ui/useDecoded';
+import type { SonaRows } from './useSonaRows';
 import { usePulse } from './fx';
 
 interface TeamProps {
@@ -34,6 +35,8 @@ interface TeamProps {
   rankQueue?: string | null;
   /** Nomes reais por vaga (sala de chat da seleção). */
   real?: Map<number, RealName>;
+  /** Números do Sona por vaga: tomam o lugar da linha das últimas partidas. */
+  sona?: SonaRows;
   /** Aliados na sala que não deu para ligar a uma vaga (nomes ocultos). */
   extra?: RealName[];
   /** ARAM: retrato pequeno do campeão no canto do cartão (não há rota para mostrar ali); é onde os voos pousam. */
@@ -52,14 +55,14 @@ interface TeamProps {
  * Quem está na vez ganha o anel pulsando e a barra do tempo. Inimigos ficam espelhados: a LCU não mostra o destaque
  * deles, então o campeão só aparece ao travar.
  */
-export function Team({ cells, side, bans = [], active, left = 1, intents, localCellId, champions, spells, name, splash, menuFor, rankQueue = null, real, extra = [], icons = false, title, crowd, footer }: TeamProps) {
+export function Team({ cells, side, bans = [], active, left = 1, intents, localCellId, champions, spells, name, splash, menuFor, rankQueue = null, real, sona, extra = [], icons = false, title, crowd, footer }: TeamProps) {
   return (
     <div class="rlc-cs-side" data-side={side}>
       <h2 class="rlc-cs-team-title">{title ?? t(side === 'mine' ? 'csYourTeam' : 'csEnemyTeam')}</h2>
       <div class="rlc-cs-team">
         {cells.map((c, i) =>
           side === 'mine' ? (
-            <Slot key={c.cellId} cell={c} acting={active.get(c.cellId)} left={left} intent={intents?.get(c.cellId)} local={c.cellId === localCellId} champions={champions} spells={spells} name={name} splash={splash} menu={menuFor?.(c)} rankQueue={rankQueue} real={real?.get(c.cellId)} icon={icons} crowd={crowd} />
+            <Slot key={c.cellId} cell={c} acting={active.get(c.cellId)} left={left} intent={intents?.get(c.cellId)} local={c.cellId === localCellId} champions={champions} spells={spells} name={name} splash={splash} menu={menuFor?.(c)} rankQueue={rankQueue} real={real?.get(c.cellId)} sona={sona} icon={icons} crowd={crowd} />
           ) : (
             <Foe key={c.cellId} cell={c} index={i} acting={active.get(c.cellId)} left={left} champions={champions} splash={splash} />
           ),
@@ -245,13 +248,14 @@ function Layers({ url, locked, acting, left }: { url: string | null; locked: boo
 
 const stateOf = (shown: { locked: boolean } | null, brave = false) => (brave || shown?.locked ? 'locked' : shown ? 'hover' : 'empty');
 
-function Slot({ cell, acting, left, intent, local, champions, spells, name, splash, menu, rankQueue, real, icon, crowd }: { crowd?: Set<number>; icon?: boolean; cell: Cell; acting?: 'ban' | 'pick'; left: number; intent?: { championId: number; done: boolean }; local: boolean; champions: Map<number, Champion>; spells: Map<number, Spell>; name: Lcu['name']; splash: Lcu['game']['splash']; menu?: ComponentChildren; rankQueue: string | null; real?: RealName }) {
+function Slot({ cell, acting, left, intent, local, champions, spells, name, splash, menu, rankQueue, real, sona, icon, crowd }: { sona?: SonaRows; crowd?: Set<number>; icon?: boolean; cell: Cell; acting?: 'ban' | 'pick'; left: number; intent?: { championId: number; done: boolean }; local: boolean; champions: Map<number, Champion>; spells: Map<number, Spell>; name: Lcu['name']; splash: Lcu['game']['splash']; menu?: ComponentChildren; rankQueue: string | null; real?: RealName }) {
   const shown = displayedChampion(cell);
   const champ = shown ? champions.get(shown.championId) : undefined;
   const label = useCellName(cell, name);
   const art = useCellArt(cell, splash);
   const puuid = real?.puuid || cell.puuid || undefined;
   const pos = positionKey((cell.assignedPosition ?? '').toUpperCase());
+  const stat = sona?.rows.get(cell.cellId);
   // Ousadia travada (Arena): o campeão só aparece no jogo; a vaga mostra a arte da Ousadia.
   const brave = cell.championId === BRAVERY;
   const locked = brave || shown?.locked === true;
@@ -290,7 +294,16 @@ function Slot({ cell, acting, left, intent, local, champions, spells, name, spla
           {brave ? <Badge kind="brave" /> : locked && crowd?.has(cell.championId) ? <Badge kind="crowd" /> : null}
         </span>
         <Rank puuid={puuid} queue={rankQueue} />
-        {puuid ? <PlayerLine puuid={puuid} /> : null}
+        {stat ? (
+          <span class="rlc-cs-stats rlc-cs-sona" title={t('csSonaStats').replace('{n}', String(sona!.games))}>
+            <span>{stat.winRate}</span>
+            <span>{`${stat.kda} KDA`}</span>
+            {stat.score ? <span>{`${stat.hex ? 'Hex ' : '★ '}${stat.score}`}</span> : null}
+            <em>{stat.title}</em>
+          </span>
+        ) : puuid ? (
+          <PlayerLine puuid={puuid} />
+        ) : null}
         {status ? (
           <span class="rlc-cs-status" data-champ={locked && who ? 'true' : undefined}>
             {status}

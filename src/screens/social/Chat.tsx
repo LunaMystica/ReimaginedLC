@@ -6,6 +6,7 @@ import type { LolChatConversationMessageResource } from '../../lcu/types';
 import { playChatSound } from '../../shell/sound';
 import { useAction } from '../../ui/useAction';
 import { getJson } from '../profile/data';
+import { fromMySona } from '../champselect/sonaStats';
 import { profileIcon } from './FriendCard';
 
 type Message = Pick<LolChatConversationMessageResource, 'id' | 'body' | 'fromPuuid' | 'timestamp' | 'type'> & Partial<Pick<LolChatConversationMessageResource, 'fromId' | 'fromObfuscatedPuuid'>>;
@@ -142,7 +143,8 @@ export function ChatBody({ lcu, conversationId, eog = false }: { lcu: Lcu; conve
   const me = lcu.chatMe.value.data?.puuid;
   const author = useAuthors(lcu, conversationId, messages);
   // No pós-jogo as saídas importam (quem ainda está lá para ler); nas outras salas são ruído.
-  const shown = messages.filter((m) => eog || !(m.type === 'system' && ROOM_NOISE.has(m.body)));
+  // O que o Sona escreve aparece na própria seleção (cartões e barra de baixo), não aqui.
+  const shown = messages.filter((m) => !fromMySona(m, me) && (eog || !(m.type === 'system' && ROOM_NOISE.has(m.body))));
   const isChat = (m: Message | undefined) => m?.type === 'chat' || m?.type === 'groupchat';
   const [draft, setDraft] = useState('');
   const list = useRef<HTMLDivElement>(null);

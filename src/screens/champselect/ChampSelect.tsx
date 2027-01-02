@@ -11,6 +11,7 @@ import { RuneEditor, useApplyOnLock, type RecoContext } from './RuneEditor';
 import { Bench, SubsetCards, SwapCards, swapMenu } from './Swaps';
 import { actingCells, allyWants, arenaBanCells, arenaPickOrder, arenaSubteams, arenaTeamSize, banIntents, banPhase, banSlots, BRAVERY, displayedChampion, flatActions, laneOpponent, myTurn, remainingSeconds, selectPhase, unavailable, watching, type Cell, type SelectPhase, type Session } from './logic';
 import { useRealNames } from './names';
+import { useSona } from './useSonaRows';
 import { ArenaTeams, BRAVERY_BG, foeName, subteamLabel, Team } from './Teams';
 import { ArenaOrder, BraveReel, CrowdFavs, CrowdIntro, FAV_MS } from './Arena';
 import { BanReveal, BanStrip, type RevealGroup } from './Bans';
@@ -53,6 +54,7 @@ export function ChampSelect({ lcu }: { lcu: Lcu }) {
   // Campeão sob o mouse na grade: só a prévia do palco, nada é enviado.
   const [preview, setPreview] = useState<number | null>(null);
   const real = useRealNames(session, prefs.value.nameReveal);
+  const sona = useSona(lcu, session);
   const seconds = useSelectClock(session);
   const local = session?.myTeam.find((c) => c.cellId === session.localPlayerCellId) ?? null;
   const shown = local ? displayedChampion(local) : null;
@@ -359,7 +361,7 @@ export function ChampSelect({ lcu }: { lcu: Lcu }) {
           {chosen.name}
         </span>
       ) : null}
-      <Team cells={myCells} side="mine" title={arenaMode ? `${t('csYourTeam')} · ${subteamLabel(myTeamIndex)}` : undefined} crowd={crowd} footer={arenaMode ? <ArenaOrder rounds={rounds} mine={myTeamIndex} /> : null} active={active} left={left} intents={intents} localCellId={session.localPlayerCellId} champions={champions} spells={spells} name={lcu.name} splash={lcu.game.splash} real={real.byCell} extra={real.extra} rankQueue={rankedQueueOf(lcu.gameflowSession.value.data?.gameData?.queue?.id) ?? 'RANKED_SOLO_5x5'} menuFor={(c) => (c.cellId === session.localPlayerCellId ? null : swapMenu(session, c))} icons={gridless} />
+      <Team cells={myCells} side="mine" title={arenaMode ? `${t('csYourTeam')} · ${subteamLabel(myTeamIndex)}` : undefined} crowd={crowd} footer={arenaMode ? <ArenaOrder rounds={rounds} mine={myTeamIndex} /> : null} active={active} left={left} intents={intents} localCellId={session.localPlayerCellId} champions={champions} spells={spells} name={lcu.name} splash={lcu.game.splash} real={real.byCell} sona={sona.stats} extra={real.extra} rankQueue={rankedQueueOf(lcu.gameflowSession.value.data?.gameData?.queue?.id) ?? 'RANKED_SOLO_5x5'} menuFor={(c) => (c.cellId === session.localPlayerCellId ? null : swapMenu(session, c))} icons={gridless} />
       <div class="rlc-cs-center">
         <header class="rlc-cs-head">
           <p class="rlc-cs-clock">
@@ -444,6 +446,7 @@ export function ChampSelect({ lcu }: { lcu: Lcu }) {
       <footer class="rlc-cs-bar">
         {local ? (
           <Loadout
+            notice={sona.notice}
             me={local}
             spells={spells}
             gameMode={lcu.gameflowSession.value.data?.gameData?.queue?.gameMode ?? null}
